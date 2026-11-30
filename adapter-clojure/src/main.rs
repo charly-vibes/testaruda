@@ -532,13 +532,38 @@ fn build_run_args_response(
             args
         }
         project::TestRunner::Babashka => build_babashka_args(config, &namespaces),
-        project::TestRunner::Cognitect | project::TestRunner::Default => {
+        project::TestRunner::MainOpts => {
+            // Custom runner wired through the :test alias :main-opts
+            // (testaruda-yly9, bogart pilot): the alias supplies the
+            // runner main; selection goes positional ns/var so var-level
+            // selection survives (the project runner's own contract).
+            let mut args = vec!["clojure".to_string(), "-M:test".to_string()];
+            args.extend(testable_ids);
+            args
+        }
+        project::TestRunner::Cognitect => {
             let mut args = vec![
                 "clojure".to_string(),
                 "-M:test".to_string(),
                 "-n".to_string(),
             ];
             args.extend(namespaces);
+            args
+        }
+        project::TestRunner::Default => {
+            // No known runner (testaruda-yly9, bogart pilot): emitting
+            // cognitect's -n is wrong without the cognitect dep — bogart
+            // rejected it live ("unknown test namespace: -n"). Fall back
+            // to the generic inline clojure.test script (same contract
+            // as the babashka inline runner). With a :test alias the
+            // script runs on the alias classpath; without one, on
+            // :paths only.
+            let mut args = vec!["clojure".to_string()];
+            if config.has_test_alias {
+                args.push("-M:test".to_string());
+            }
+            args.push("-e".to_string());
+            args.push(clojure_test_script(&namespaces));
             args
         }
     };
@@ -1004,6 +1029,74 @@ mod tests {
             serde_json::json!(["clojure", "-M:test", "-n", "finanzas.core-test"])
         );
         assert_eq!(result["collection_path"], serde_json::json!(""));
+    }
+
+    #[test]
+    fn run_args_main_opts_runner_uses_positional_ns_var() {
+        // testaruda-yly9 (bogart pilot): custom :main-opts runners take
+        // positional ns/var arguments — var-level selection must survive
+        // as ns/var, not collapse to a cognitect -n namespace list.
+        let resp = build_run_args_response(
+            &runner_config(project::TestRunner::MainOpts),
+            &["bogart.acceptance.mcp-test::remote-transport-holds(Test)".to_string()],
+        );
+        let result = &resp["result"];
+        assert_eq!(
+            result["runner_args"],
+            serde_json::json!([
+                "clojure",
+                "-M:test",
+                "bogart.acceptance.mcp-test/remote-transport-holds"
+            ])
+        );
+    }
+
+    #[test]
+    fn run_args_default_no_cognitect_flag_without_runner() {
+        // testaruda-yly9 (bogart pilot): Default means "no runner
+        // detected" — emitting cognitect's -n is wrong when no
+        // cognitect-style runner exists (bogart rejected it live:
+        // unknown test namespace: -n). Fall back to the generic inline
+        // clojure.test script instead.
+        let resp = build_run_args_response(
+            &runner_config(project::TestRunner::Default),
+            &["bogart.auth.allowlist-test::some-test(Test)".to_string()],
+        );
+        let args = resp["result"]["runner_args"].as_array().unwrap_or_panic();
+        let args_str: Vec<&str> = args.iter().filter_map(|a| a.as_str()).collect();
+        assert!(
+            !args_str.contains(&"-n"),
+            "Default must not emit cognitect -n, got: {args_str:?}"
+        );
+        assert!(
+            args_str.contains(&"-e"),
+            "Default falls back to the inline clojure.test script, got: {args_str:?}"
+        );
+        let script = args.last().and_then(|a| a.as_str()).unwrap_or_panic();
+        assert!(
+            script.contains("(require 'bogart.auth.allowlist-test)"),
+            "script must require the selected namespace: {script}"
+        );
+        assert!(script.contains("run-tests"), "got: {script}");
+    }
+
+    #[test]
+    fn run_args_default_uses_test_alias_classpath_when_present() {
+        // A :test alias with extra paths/deps but no runner and no
+        // :main-opts — run the inline script on the alias classpath.
+        let config = project::ProjectConfig {
+            runner: project::TestRunner::Default,
+            has_test_alias: true,
+            ..project::ProjectConfig::default()
+        };
+        let resp = build_run_args_response(
+            &config,
+            &["finanzas.core-test::test-greet(Test)".to_string()],
+        );
+        let args = resp["result"]["runner_args"].as_array().unwrap_or_panic();
+        assert_eq!(args[0], "clojure");
+        assert_eq!(args[1], "-M:test");
+        assert_eq!(args[2], "-e");
     }
 
     #[test]
