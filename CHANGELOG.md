@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.5.11 — clojure selection contract fix; open-bug wave (2026-11-30)
+
+### Fixed
+
+- Clojure adapter: reader metadata no longer leaks into deftest node_ids.
+  tree-sitter-clojure includes `^:meta` inside the `sym_lit` node, so
+  `(deftest ^:acceptance foo …)` was discovered as
+  `ns::^:acceptance foo(Test)` — an id matching nothing runnable (verified
+  live against a real deps.edn repository). The bare deftest symbol is
+  captured now; metadata-free deftests discover identically to before, and
+  the `(Test)` suffix convention is unchanged so discover ids stay
+  symmetric with ingest failure attribution (testaruda-yly9).
+- Clojure adapter: projects wiring a custom runner through the deps.edn
+  `:test` alias's `:main-opts` (e.g. bogart.test-runner) now get positional
+  `ns/var` selection — run-args emit `clojure -M:test <ns>/<var> …` so
+  var-level selection survives. Previously such projects fell into the
+  cognitect `-n` namespace form, which custom runners reject live
+  ("unknown test namespace: -n") (testaruda-yly9).
+- Clojure adapter: "no runner detected" no longer impersonates Cognitect.
+  The Default path falls back to a generic inline `clojure.test` script
+  via `-e`, running on the `:test` alias classpath when the alias exists
+  and on `:paths` otherwise — no more `-n` without the cognitect dep
+  (testaruda-yly9).
+- CLI: a malformed existing testaruda.toml is rejected during selection
+  instead of silently dropping adapters, environment or must-run rules
+  (testaruda-kx1t).
+- exec: a wedged previous run is reported at start — stale-exec lockfile
+  detection records pid + start time (testaruda-7rz7).
+- TypeScript adapter: `--version` is implemented, unblocking consumer
+  drift checks against installed binaries (testaruda-7r9l).
+
+### Added
+
+- Verbosity: `-v` logs each adapter's command line and exit status
+  (testaruda-ysvm).
+
 ## 0.5.10 — bun test runner support; safe-mode empty selection passes (2026-11-27)
 
 ### Added
