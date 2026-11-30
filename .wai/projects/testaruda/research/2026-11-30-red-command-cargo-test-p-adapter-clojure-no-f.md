@@ -1,0 +1,5 @@
+---
+tags: [pipeline-run:tdd-ro5-2026-11-30-testaruda-yly9-clojure-adapter-selection-contract, pipeline-step:red]
+---
+
+RED: command='cargo test -p adapter-clojure --no-fail-fast'. 6 new tests fail for the expected missing behaviors: (1) discover_strips_reader_metadata_from_deftest_names → got 'bogart.acceptance.mcp-test::^:acceptance remote-transport-holds(Test)' (matches live bogart evidence verbatim); (2) run_args_main_opts_runner_uses_positional_ns_var → got [clojure,-M:test,-n,ns] (cognitect collapse); (3) run_args_default_no_cognitect_flag_without_runner → got -n; (4) run_args_default_uses_test_alias_classpath_when_present → got -n instead of -e; (5) deps_edn_main_opts_alias_detected → Default not MainOpts; (6) deps_edn_test_alias_without_main_opts_stays_default → has_test_alias false. 58+8 pre-existing tests still pass. Scaffolding added (compile-only): TestRunner::MainOpts variant, has_test_alias field, MainOpts routed to the broken Cognitect|Default arm so failures are behavioral not compile.
