@@ -192,6 +192,50 @@ fn discover_skips_hidden_dirs() {
 }
 
 #[test]
+fn discover_strips_reader_metadata_from_deftest_names() {
+    // testaruda-yly9 (bogart pilot): tree-sitter-clojure's sym_lit
+    // includes leading reader metadata, so (deftest ^:acceptance name ...)
+    // leaked `^:acceptance` into the captured test name — producing
+    // node_ids that match nothing runnable.
+    let dir = tempfile::tempdir().unwrap_or_panic();
+    let root = dir.path();
+    std::fs::create_dir_all(root.join("test/bogart/acceptance")).unwrap_or_panic();
+    std::fs::write(
+        root.join("deps.edn"),
+        r#"{:paths ["src"] :aliases {:test {:main-opts ["-m" "bogart.test-runner"]}}}"#,
+    )
+    .unwrap_or_panic();
+    std::fs::write(
+        root.join("test/bogart/acceptance/mcp_test.clj"),
+        "(ns bogart.acceptance.mcp-test\n  (:require [clojure.test :refer [deftest is]]))\n\n(deftest ^:acceptance remote-transport-holds\n  (is true))\n\n(deftest unauthenticated-listener-is-loopback-only\n  (is true))\n",
+    )
+    .unwrap_or_panic();
+
+    let resp = send_command_in(r#"{"command":"discover"}"#, root);
+    assert_eq!(resp["ok"], true, "discover should succeed: {resp}");
+    let node_ids: Vec<&str> = resp["result"]
+        .as_array()
+        .unwrap_or_panic()
+        .iter()
+        .filter_map(|t| t["node_id"].as_str())
+        .collect();
+    assert!(
+        node_ids.contains(&"bogart.acceptance.mcp-test::remote-transport-holds(Test)"),
+        "reader metadata must be stripped from the deftest symbol, got: {node_ids:?}"
+    );
+    assert!(
+        node_ids.contains(
+            &"bogart.acceptance.mcp-test::unauthenticated-listener-is-loopback-only(Test)"
+        ),
+        "plain deftest ids must be unchanged, got: {node_ids:?}"
+    );
+    assert!(
+        !node_ids.iter().any(|n| n.contains("^:")),
+        "reader metadata must never appear in a node_id, got: {node_ids:?}"
+    );
+}
+
+#[test]
 fn discover_finds_bb_tests() {
     // Babashka (.bb) files are mapped to the clojure adapter by user config
     // (gh-34): discover must treat them as Clojure-family sources.

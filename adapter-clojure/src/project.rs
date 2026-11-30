@@ -17,8 +17,15 @@ pub enum TestRunner {
     Leiningen,
     /// Babashka (`bb --main babashka.test-runner`, bb.edn projects — gh-81).
     Babashka,
-    /// No runner found — use default (`clojure -M:test`).
+    /// No known runner (testaruda-yly9): the project's own runner is
+    /// unknown, so the adapter falls back to the generic inline
+    /// clojure.test script (`clojure [-M:test] -e ...` — the alias
+    /// classpath when has_test_alias, :paths otherwise).
     Default,
+    /// Custom runner wired through the `:test` alias's `:main-opts`
+    /// (testaruda-yly9, bogart pilot): the project owns the runner main,
+    /// so selection goes positional (`ns/var`), never cognitect `-n`.
+    MainOpts,
 }
 
 /// Result of reading a Clojure project configuration.
@@ -37,6 +44,12 @@ pub struct ProjectConfig {
     /// inline clojure.test runner (babashka.test-runner is NOT bundled with
     /// bb; verified live on finanzas, bb 1.12.218).
     pub declares_test_runner: bool,
+    /// deps.edn declares a `:test` alias (testaruda-yly9). When true, the
+    /// Default runner can execute the inline clojure.test script on the
+    /// alias's classpath (`clojure -M:test -e ...`); without an alias the
+    /// script runs on `:paths` only, so test namespaces outside `:paths`
+    /// fail at require time.
+    pub has_test_alias: bool,
 }
 
 impl ProjectConfig {
@@ -84,6 +97,7 @@ impl ProjectConfig {
             },
             source_paths: extract_edn_string_vec(content, b":paths"),
             declares_test_runner: content.contains("babashka/test-runner"),
+            has_test_alias: false,
         }
     }
 
@@ -106,6 +120,7 @@ impl ProjectConfig {
             test_paths,
             source_paths: Vec::new(),
             declares_test_runner: false,
+            has_test_alias: find_test_alias_block(content).is_some(),
         }
     }
 
@@ -125,6 +140,7 @@ impl ProjectConfig {
             test_paths,
             source_paths: Vec::new(),
             declares_test_runner: false,
+            has_test_alias: false,
         }
     }
 
@@ -135,6 +151,7 @@ impl ProjectConfig {
             test_paths: vec!["test".to_string()],
             source_paths: Vec::new(),
             declares_test_runner: false,
+            has_test_alias: false,
         }
     }
 }
@@ -237,8 +254,102 @@ fn detect_deps_edn_runner(content: &str) -> TestRunner {
     if detect_map_key(content, b"io.github.cognitect-labs/test-runner") {
         return TestRunner::Cognitect;
     }
+    // Custom runner wired through the :test alias :main-opts
+    // (testaruda-yly9, bogart pilot) — checked AFTER the known runners
+    // because cognitect/kaocha aliases themselves carry :main-opts.
+    if test_alias_has_main_opts(content) {
+        return TestRunner::MainOpts;
+    }
     // Default runner (no explicit detection)
     TestRunner::Default
+}
+
+/// Does the `:test` alias map carry a `:main-opts` vector?
+/// (testaruda-yly9)
+///
+/// Presence-only: the alias supplies the runner main itself at run time
+/// (`clojure -M:test` merges it); the adapter never replays the args.
+/// Heuristic per Decision 6 (balanced-brace scan, not a full EDN
+/// parser): the first `:test` keyword followed by a map wins;
+/// `:main-opts` must appear inside that map to count.
+fn test_alias_has_main_opts(content: &str) -> bool {
+    let Some(block) = find_test_alias_block(content) else {
+        return false;
+    };
+    find_edn_vector_start(block.as_bytes(), b":main-opts").is_some()
+}
+
+/// Return the content between the braces of the first `:test` alias map,
+/// or None (testaruda-yly9).
+///
+/// `:test-paths`, `:test-runner`, … don't match: the keyword must end at
+/// a token boundary and be followed (after whitespace) by `{`.
+fn find_test_alias_block(content: &str) -> Option<&str> {
+    let bytes = content.as_bytes();
+    let needle = b":test";
+    for pos in 0..bytes.len().saturating_sub(needle.len()) {
+        if &bytes[pos..pos + needle.len()] != needle {
+            continue;
+        }
+        let Some(map_open) = keyword_map_open(bytes, pos + needle.len()) else {
+            continue;
+        };
+        let Some(map_close) = balanced_brace_close(bytes, map_open) else {
+            // Unbalanced — malformed file, no alias block
+            return None;
+        };
+        return Some(&content[map_open + 1..map_close]);
+    }
+    None
+}
+
+/// Position of the `{` that follows a keyword occurrence at `from`,
+/// skipping whitespace — None when the keyword continues (a prefix like
+/// `:test-paths`) or the next token isn't a map.
+fn keyword_map_open(bytes: &[u8], from: usize) -> Option<usize> {
+    let Some(&next) = bytes.get(from) else {
+        return None; // end-of-input can't open a map
+    };
+    if next.is_ascii_alphanumeric() || next == b'-' || next == b'_' || next == b'/' {
+        return None;
+    }
+    let mut j = from;
+    while j < bytes.len() && bytes[j].is_ascii_whitespace() {
+        j += 1;
+    }
+    if bytes.get(j) == Some(&b'{') {
+        Some(j)
+    } else {
+        None
+    }
+}
+
+/// Index of the `}` closing the map opened at `open` — balanced-brace,
+/// string-aware scan (escaped quotes follow the same simplified
+/// convention as scan_edn_strings). None when unbalanced.
+fn balanced_brace_close(bytes: &[u8], open: usize) -> Option<usize> {
+    let mut depth: i32 = 1;
+    let mut in_string = false;
+    for (k, &b) in bytes[open + 1..].iter().enumerate() {
+        if in_string {
+            if b == b'"' {
+                in_string = false;
+            }
+            continue;
+        }
+        match b {
+            b'"' => in_string = true,
+            b'{' => depth += 1,
+            b'}' => {
+                depth -= 1;
+                if depth == 0 {
+                    return Some(open + 1 + k);
+                }
+            }
+            _ => {}
+        }
+    }
+    None
 }
 
 /// Simple heuristic: check if a key string appears roughly in the right
@@ -318,6 +429,45 @@ mod tests {
     }
 
     #[test]
+    fn deps_edn_main_opts_alias_detected() {
+        // testaruda-yly9 (bogart pilot): a `:test` alias with `:main-opts`
+        // wires a custom runner main — selection must go positional
+        // (MainOpts), never cognitect `-n`.
+        let content = r#"{:paths ["src"]
+ :aliases {:test {:main-opts ["-m" "bogart.test-runner"]}}}"#;
+        let config = ProjectConfig::from_deps_edn(content);
+        assert_eq!(config.runner, TestRunner::MainOpts);
+    }
+
+    #[test]
+    fn deps_edn_test_alias_without_main_opts_stays_default() {
+        let content = r#"{:paths ["src"]
+ :aliases {:test {:extra-paths ["test"]}}}"#;
+        let config = ProjectConfig::from_deps_edn(content);
+        assert_eq!(config.runner, TestRunner::Default);
+        assert!(config.has_test_alias);
+    }
+
+    #[test]
+    fn deps_edn_main_opts_outside_test_alias_ignored() {
+        let content = r#"{:paths ["src"]
+ :aliases {:dev {:main-opts ["-m" "my.server"]}}}"#;
+        let config = ProjectConfig::from_deps_edn(content);
+        assert_eq!(config.runner, TestRunner::Default);
+        assert!(!config.has_test_alias);
+    }
+
+    #[test]
+    fn deps_edn_test_paths_key_not_confused_with_test_alias() {
+        // `:test-paths` shares the `:test` prefix — the alias scan must
+        // not treat it as a `:test` alias map.
+        let content = r#"{:test-paths ["test"] :deps {}}"#;
+        let config = ProjectConfig::from_deps_edn(content);
+        assert_eq!(config.runner, TestRunner::Default);
+        assert!(!config.has_test_alias);
+    }
+
+    #[test]
     fn deps_edn_missing_test_paths_defaults() {
         let content = r#"{:paths ["src"] :deps {}}"#;
         let config = ProjectConfig::from_deps_edn(content);
@@ -341,16 +491,22 @@ mod tests {
 
     #[test]
     fn deps_edn_kaocha_detection() {
+        // Real kaocha aliases carry :main-opts too — the dep check must
+        // win over MainOpts detection (RO5U MED-2, yly9 review r2).
         let content = r#"{:deps {}
- :aliases {:test {:extra-deps {lambdaisland/kaocha {:mvn/version "1.0.0"}}}}}"#;
+ :aliases {:test {:extra-deps {lambdaisland/kaocha {:mvn/version "1.0.0"}}
+                 :main-opts ["-m" "kaocha.runner"]}}}"#;
         let config = ProjectConfig::from_deps_edn(content);
         assert_eq!(config.runner, TestRunner::Kaocha);
     }
 
     #[test]
     fn deps_edn_cognitect_detection() {
+        // Real cognitect aliases carry :main-opts — the dep check must
+        // win over MainOpts detection (RO5U MED-2, yly9 review r2).
         let content = r#"{:deps {}
- :aliases {:test {:extra-deps {io.github.cognitect-labs/test-runner {:mvn/version "0.5.1"}}}}}"#;
+ :aliases {:test {:extra-deps {io.github.cognitect-labs/test-runner {:mvn/version "0.5.1"}}
+                 :main-opts ["-m" "cognitect.test-runner"]}}}"#;
         let config = ProjectConfig::from_deps_edn(content);
         assert_eq!(config.runner, TestRunner::Cognitect);
     }
