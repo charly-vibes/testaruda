@@ -491,16 +491,22 @@ mod tests {
 
     #[test]
     fn deps_edn_kaocha_detection() {
+        // Real kaocha aliases carry :main-opts too — the dep check must
+        // win over MainOpts detection (RO5U MED-2, yly9 review r2).
         let content = r#"{:deps {}
- :aliases {:test {:extra-deps {lambdaisland/kaocha {:mvn/version "1.0.0"}}}}}"#;
+ :aliases {:test {:extra-deps {lambdaisland/kaocha {:mvn/version "1.0.0"}}
+                 :main-opts ["-m" "kaocha.runner"]}}}"#;
         let config = ProjectConfig::from_deps_edn(content);
         assert_eq!(config.runner, TestRunner::Kaocha);
     }
 
     #[test]
     fn deps_edn_cognitect_detection() {
+        // Real cognitect aliases carry :main-opts — the dep check must
+        // win over MainOpts detection (RO5U MED-2, yly9 review r2).
         let content = r#"{:deps {}
- :aliases {:test {:extra-deps {io.github.cognitect-labs/test-runner {:mvn/version "0.5.1"}}}}}"#;
+ :aliases {:test {:extra-deps {io.github.cognitect-labs/test-runner {:mvn/version "0.5.1"}}
+                 :main-opts ["-m" "cognitect.test-runner"]}}}"#;
         let config = ProjectConfig::from_deps_edn(content);
         assert_eq!(config.runner, TestRunner::Cognitect);
     }
