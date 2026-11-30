@@ -27,10 +27,12 @@ if [[ -z "$cargo_version" ]]; then
   exit 1
 fi
 
-# Newest non-Unreleased release heading: `## [X] - date`
+# Newest numbered release heading. Repo convention is
+# `## X.Y.Z — title (date)` (no Keep-a-Changelog brackets); an
+# Unreleased section, when present, is unnumbered and skipped naturally.
 # `|| true` guards against set -euo pipefail aborting on grep no-match (which
 # would skip the custom 'no release heading' error below).
-changelog_version="$(grep -E '^## \[' CHANGELOG.md | grep -v '\[Unreleased\]' | head -1 | sed -E 's/^## \[([^]]+)\].*/\1/' || true)"
+changelog_version="$(grep -E '^## [0-9]' CHANGELOG.md | head -1 | sed -E 's/^## ([0-9][^ ]*).*/\1/' || true)"
 if [[ -z "$changelog_version" ]]; then
   echo "release-docs-fresh: CHANGELOG.md has no release heading (only Unreleased); Cargo.toml version is $cargo_version" >&2
   exit 1
