@@ -1004,7 +1004,8 @@ mod tests {
         assert!(obj.contains_key("meta"), "must have 'meta'");
 
         assert_eq!(obj["ok"], true);
-        assert_eq!(obj["envelope_version"], "0.1");
+        // genesis-la4: envelope_version is caller-supplied at construction.
+        assert_eq!(obj["envelope_version"], env!("CARGO_PKG_VERSION"));
     }
 
     #[test]
