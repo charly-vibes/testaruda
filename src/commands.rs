@@ -1143,6 +1143,7 @@ fn emit_json_plan(
     };
     let envelope = genesis::envelope::Envelope::success(
         env!("CARGO_PKG_VERSION"),
+        env!("CARGO_PKG_VERSION"),
         genesis::envelope::EnvelopeKind::List,
         plan,
         vec![],
@@ -2022,6 +2023,7 @@ pub fn doctor(fix: bool) -> miette::Result<()> {
             for check in &report.checks {
                 match check.status {
                     genesis::doctor::CheckStatus::Pass => {}
+                    genesis::doctor::CheckStatus::NotApplicable => {}
                     genesis::doctor::CheckStatus::Warn => {
                         eprintln!("⚠️  {}: {}", check.name, check.message);
                     }

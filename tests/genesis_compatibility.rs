@@ -64,7 +64,6 @@ fn genesis_version_is_v0_8() {
     // envelope ok-agrees-with-kind (0.8.2). Pin the API surface testaruda relies on.
     let args = genesis::feedback::FeedbackArgs::new("bug", false, false).with_title("my title");
     assert_eq!(args.title.as_deref(), Some("my title"));
-    let _ = genesis::envelope::ENVELOPE_VERSION;
 }
 
 #[test]
@@ -83,14 +82,11 @@ fn genesis_api_core_surface_importable() {
     // JSON plan mode (emit_json_plan) builds a genesis envelope.
     let _: genesis::envelope::Envelope<&str> = genesis::envelope::Envelope::success(
         "testaruda",
+        "testaruda",
         genesis::envelope::EnvelopeKind::Ok,
         "test",
         vec![],
         vec![],
-    );
-    assert!(
-        !genesis::envelope::ENVELOPE_VERSION.is_empty(),
-        "envelope version constant must be set"
     );
 
     // Doctor and feedback use the suggestion engine for typo hints.

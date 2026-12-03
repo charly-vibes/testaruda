@@ -423,6 +423,7 @@ fn record_error_scratch() {
         exit: 1,
         footer: Some("Feedback: testaruda feedback bug --from-last-error".into()),
         kind: "error".into(),
+        message: None,
     };
     genesis::feedback::scratch::write_scratch_best_effort("testaruda", &record);
 }
@@ -978,6 +979,7 @@ mod tests {
 
         let env: Envelope<String> = Envelope::success(
             env!("CARGO_PKG_VERSION"),
+            env!("CARGO_PKG_VERSION"),
             EnvelopeKind::Ok,
             "test data".to_string(),
             vec![],
@@ -1011,6 +1013,7 @@ mod tests {
 
         let env: Envelope<serde_json::Value> = Envelope::success(
             env!("CARGO_PKG_VERSION"),
+            env!("CARGO_PKG_VERSION"),
             EnvelopeKind::List,
             serde_json::json!({"selected_count": 5, "tests": []}),
             vec![],
@@ -1040,7 +1043,12 @@ mod tests {
         )
         .unwrap_or_panic();
 
-        let env = Envelope::error(env!("CARGO_PKG_VERSION"), err, vec![]);
+        let env = Envelope::error(
+            env!("CARGO_PKG_VERSION"),
+            env!("CARGO_PKG_VERSION"),
+            err,
+            vec![],
+        );
         let json = serde_json::to_value(&env).unwrap_or_panic();
 
         assert_eq!(json["ok"], false);
