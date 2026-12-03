@@ -2,7 +2,7 @@
 //! testaruda depends on (testaruda-6k0z, pattern from vampiro's
 //! genesis_compatibility.rs).
 //!
-//! These tests compile-fail if a published `genesis-vibes = "0.7"` release
+//! These tests compile-fail if a published `genesis-vibes = "0.13"` release
 //! removes or reshapes any module testaruda uses, catching the breakage
 //! at test time instead of at release time.
 
@@ -12,6 +12,7 @@ fn genesis_modules_used() -> &'static [&'static str] {
         "suggestions",
         "managed_block",
         "feedback",
+        "git",
         "envelope",
         "guide",
         "doctor",
@@ -143,16 +144,46 @@ fn genesis_api_scaffold_importable() {
 }
 
 #[test]
+fn genesis_api_git_importable() {
+    // The tpf migration moved src/change.rs's changed-files plumbing onto
+    // genesis::git — these are its exact integration signatures. The
+    // function-pointer checks compile-fail if a published genesis-vibes
+    // release reshapes them.
+    use std::path::{Path, PathBuf};
+    let _: fn() -> Result<PathBuf, genesis::git::GitError> = genesis::git::repo_root;
+    let _: fn(&Path, &str, &str) -> Result<Vec<String>, genesis::git::GitError> =
+        genesis::git::changed_files_between;
+    let _: fn(&Path) -> Result<Vec<String>, genesis::git::GitError> =
+        genesis::git::uncommitted_files;
+
+    // change.rs maps NotInRepo onto a miette report carrying this message —
+    // declared failure semantics, no silent degradation.
+    let err = genesis::git::GitError::NotInRepo {
+        start: PathBuf::from("/tmp"),
+    };
+    assert!(
+        format!("{err}").contains("not inside a git repository"),
+        "NotInRepo display drifted: {err}"
+    );
+
+    // Shared porcelain v1 parser: rename records report the new path only.
+    assert_eq!(
+        genesis::git::parse_porcelain("R  src/old.rs -> src/new.rs"),
+        vec!["src/new.rs"]
+    );
+}
+
+#[test]
 fn all_used_modules_are_listed() {
     // Keep the module inventory honest: this test fails when someone
     // adds a new genesis:: module without updating this fixture.
     let listed = genesis_modules_used();
-    assert_eq!(listed.len(), 12, "module inventory count drifted");
+    assert_eq!(listed.len(), 13, "module inventory count drifted");
     assert!(
         listed.iter().all(|m| !m.is_empty()),
         "module names must be non-empty"
     );
-    for load_bearing in ["envelope", "feedback", "managed_block", "cli"] {
+    for load_bearing in ["envelope", "feedback", "git", "managed_block", "cli"] {
         assert!(
             listed.contains(&load_bearing),
             "{load_bearing} is load-bearing and must stay listed"
