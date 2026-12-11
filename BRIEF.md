@@ -10,37 +10,39 @@ none
 
 ## In flight
 
-- testaruda-2t3n — docs: apply README front-door standard v0.4 (§5.1) (status: open; priority: 1; age: 2d)
-- testaruda-pevk — Julia adapter discovery must stay within the invoking project (status: open; priority: 1; age: 43d)
-- testaruda-47ws — Docs workflow fails on tag pushes: github-pages environment protection rejects tag-triggered deploys (status: open; priority: 2; age: 35d)
-- testaruda-7r9l — [bug] exec ingest in CI resolves only 60/333 junit results against a store with 335 discovered items (fresh store, same junit source resolves 321/333 locally) (status: open; priority: 2; age: 35d)
-- testaruda-7tip — Dual-format decision: 21 deployed specs are plain openspec format (specodelic block now present, lint skips all) (status: open; priority: 2; age: 41d)
-- testaruda-kx1t — Reject malformed existing configuration during selection (status: open; priority: 2; age: 43d)
-- testaruda-p7m0 — adoption: genesis provenance footer + ManagedBlockDrift drift lint (status: open; priority: 2; age: 48d)
-- testaruda-qybw — typescript adapter mangles vitest discovery ids into file::t1::t2::t3 chains (status: open; priority: 2; age: 41d)
-- testaruda-srqu — pre-push gate environmentally broken: julia adapter (MbedTLS precompile) + python fixtures (2 unknown results) fail testaruda select --safe; blocks pushing fixes (status: open; priority: 2; age: 42d)
-- testaruda-xcgs — Execute safe full-suite fallback consistently across output formats (status: open; priority: 2; age: 43d; blocked by: testaruda-yo3i)
-- testaruda-ymzg — adapter-julia (Testimonial.jl): run-args runner can't load [extras] test-target deps; ReTestItems.runtests files= kwarg rejected (status: open; priority: 2; age: 49d)
-- testaruda-yo3i — Choose and approve a full-suite fallback contract for unavailable adapter evidence (status: open; priority: 2; age: 43d)
-- testaruda-7rz7 — exec: stale-exec lockfile detection — report a previous wedged exec on start (status: open; priority: 3; age: 35d)
-- testaruda-di1s — openspec 1.x upgrade blocked: 8 validation failures under @fission-ai/openspec@1.14.2 (status: open; priority: 3; age: 33d)
-- testaruda-i5oe — adapter-typescript: detect_runner misses bun test — runs vitest on bun repos (status: open; priority: 3; age: 49d)
-- testaruda-n0hc — adapter-dotnet/titi: discover returns 0 test items on cold store (round-3 regression?) (status: open; priority: 3; age: 49d)
-- testaruda-r9ce — [backlog] genesis upgrade: pin 0.8.x, latest is 0.13.1 (gh-70 et al.) (status: open; priority: 3; age: 35d)
-- testaruda-ysvm — debug aid: log adapter cmdline + exit status at -v; consider 'testaruda ps' (status: open; priority: 3; age: 35d)
+- testaruda-2t3n — docs: apply README front-door standard v0.4 (§5.1) (status: open; priority: 1; age: 25d)
+- testaruda-a7ug — epic: EGRP Phase-3 pilot product repo — e2e tier + scheduled mutation CI (status: open; priority: 1; age: 0d)
+- testaruda-a7ug.1 — adopt `just e2e`: fresh-clone, random-order suite, CLI surface contract, scale probe (EGRP G11/G12 pilot) (status: blocked; priority: 1; age: 0d)
+- testaruda-fh8s — P1: Upgrade value proposition to falsifiable VP in README, AGENTS.md, openspec (status: in_progress; priority: 1; age: 14d)
+- testaruda-g45m — Implement Hegel property tests (status: open; priority: 1; age: 25d; blocked by: testaruda-lsz1)
+- testaruda-jink — Adopt kaya: research record as the single source of truth (status: open; priority: 1; age: 16d)
+- testaruda-jink.1 — Bootstrap kaya record: inventory, seed, capture recipe, kaya check green locally (status: open; priority: 1; age: 16d)
+- testaruda-jink.5 — kaya record gates: hooks, CI parity, record-lag (status: open; priority: 1; age: 16d; blocked by: testaruda-jink.1)
+- testaruda-jink.6 — kaya publication: generated dossier in docs + link check (status: open; priority: 1; age: 16d; blocked by: testaruda-jink.5)
+- testaruda-jink.7 — kaya SSOT cutover: versions.ddl.toml pin + duplicate-doc retirement (status: open; priority: 1; age: 16d; blocked by: testaruda-jink.6)
+- testaruda-lsz1 — Research: Hegel property-based testing plan (antithesis-research) (status: open; priority: 1; age: 25d)
+- testaruda-13kc — Reconcile TIA-ADAPT-018 spec drift: clojure node ids/suite kind (status: open; priority: 2; age: 11d)
+- testaruda-47ws — Docs workflow fails on tag pushes: github-pages environment protection rejects tag-triggered deploys (status: open; priority: 2; age: 58d)
+- testaruda-55zy — Adapter crate versions don't ride workspace releases — drift checks blind to adapter fixes (status: open; priority: 2; age: 11d)
+- testaruda-7tip — Dual-format decision: 21 deployed specs are plain openspec format (specodelic block now present, lint skips all) (status: open; priority: 2; age: 64d)
+(10 more omitted)
 
 ## Blocked / waiting
 
-- testaruda-xcgs — Execute safe full-suite fallback consistently across output formats (status: open; priority: 2; age: 43d; blocked by: testaruda-yo3i)
+- testaruda-g45m — Implement Hegel property tests (status: open; priority: 1; age: 25d; blocked by: testaruda-lsz1)
+- testaruda-jink.5 — kaya record gates: hooks, CI parity, record-lag (status: open; priority: 1; age: 16d; blocked by: testaruda-jink.1)
+- testaruda-jink.6 — kaya publication: generated dossier in docs + link check (status: open; priority: 1; age: 16d; blocked by: testaruda-jink.5)
+- testaruda-jink.7 — kaya SSOT cutover: versions.ddl.toml pin + duplicate-doc retirement (status: open; priority: 1; age: 16d; blocked by: testaruda-jink.6)
+- testaruda-xcgs — Execute safe full-suite fallback consistently across output formats (status: open; priority: 2; age: 66d; blocked by: testaruda-yo3i)
 
 ## Next / ready
 
-- testaruda-2t3n — docs: apply README front-door standard v0.4 (§5.1) (status: open; priority: 1; age: 2d)
-- testaruda-pevk — Julia adapter discovery must stay within the invoking project (status: open; priority: 1; age: 43d)
-- testaruda-47ws — Docs workflow fails on tag pushes: github-pages environment protection rejects tag-triggered deploys (status: open; priority: 2; age: 35d)
-- testaruda-7r9l — [bug] exec ingest in CI resolves only 60/333 junit results against a store with 335 discovered items (fresh store, same junit source resolves 321/333 locally) (status: open; priority: 2; age: 35d)
-- testaruda-7tip — Dual-format decision: 21 deployed specs are plain openspec format (specodelic block now present, lint skips all) (status: open; priority: 2; age: 41d)
-(12 more omitted)
+- testaruda-2t3n — docs: apply README front-door standard v0.4 (§5.1) (status: open; priority: 1; age: 25d)
+- testaruda-a7ug — epic: EGRP Phase-3 pilot product repo — e2e tier + scheduled mutation CI (status: open; priority: 1; age: 0d)
+- testaruda-jink — Adopt kaya: research record as the single source of truth (status: open; priority: 1; age: 16d)
+- testaruda-jink.1 — Bootstrap kaya record: inventory, seed, capture recipe, kaya check green locally (status: open; priority: 1; age: 16d)
+- testaruda-lsz1 — Research: Hegel property-based testing plan (antithesis-research) (status: open; priority: 1; age: 25d)
+(13 more omitted)
 
 ## Parked
 
@@ -52,28 +54,28 @@ none
 
 ## Recent
 
-- 0776a1f9fe35a81b3ea94bea97ef924ce20e7dd3 chore(gates): render the managed gate block from the canonical commands (2026-11-18T16:03:39Z)
-- cd0244b65b126a25520d08501e75bac0f82ec730 chore(openspec): migrate project.md into config.yaml; pin 2.1.0 (2026-11-18T15:02:45Z)
-- de79b7e911711c82d05483f219a0dc08e28cc8ca chore(openspec): adopt the 2.1 artifact layout (2026-11-18T15:02:45Z)
-- f5260a541fb4a2ab9d31e5563d6201deae05f4f3 docs: apply issue-review fixes to README/release tickets (2026-11-16T12:04:37Z)
-- d97569dab588d0ca7a7428bf039f822abdd27dcd docs: apply issue-review fixes to README/release tickets (2026-11-16T11:47:17Z)
+- 95da93357e2a56423374eca64520b004cb8322a9 test: envelope_version assertion follows genesis-la4 caller-supplied contract (2026-12-03T21:49:05Z)
+- 540f54c32d7aa65bbd9f3aa842c63c0188ea8ecb deps: genesis-vibes 0.17 — envelope cli_version param, ErrorRecord.message, NotApplicable (2026-12-03T21:43:22Z)
+- d953f2b82b3c2d67dd8ea117731a5259ef05fadc test: genesis compatibility fixture covers git module + 0.13 API pins (dvf, tpf 3.1) (2026-12-03T19:23:09Z)
+- c3b4248098686675bf8cb8087711104a8053e94b Merge pull request #103 from charly-vibes/chore/bd-close-qybw (2026-11-30T22:38:38Z)
+- fa6f9d5487af18a6274f45eae27107b3bf36efe3 chore(bd): close testaruda-qybw — '::'-joined ids ratified as canonical (2026-11-30T22:28:17Z)
 (195 more omitted)
 
 ## Health + confidence
 
-Health: **amber** — basis: signals — owner: none — reason: orphan_commits: 13 commits in the 14-day window link no tracker id or open work-item path: 0776a1f9fe35a81b3ea94bea97ef924ce20e7dd3 (chore(gates): render the managed gate block from the canonical commands); 1b6ef4ee24da22d0019e353b924568427e6cd355 (refactor(quality): dedupe TestUnwrap traits, shared test_util, lazy-cluster fixes); 2c0f28a0708881806aff213241401f7c4972cc8d (docs(brief): pretender debt fix brief (testaruda) — orchestrator artifact); 4244df564b8861b51d8ec4eb895314276f4c08eb (refactor(quality): extract ordering scenario helpers, split adapter-typescript hotspots); 547847525cc2336bb96fdd03948b455efb63ba81 (refactor(quality): eliminate bare unwrap/expect in test code (1658 sites)); 999ebd9f2968c27c5a3819f4dba3f0805f4943be (docs: file README front-door and release tickets); c2e9f1a078586e74300fed96eee77e16c182b7ab (refactor(quality): pretender gate green — final debt sweep); cd0244b65b126a25520d08501e75bac0f82ec730 (chore(openspec): migrate project.md into config.yaml; pin 2.1.0); d349fb7545eb5852441dc4ab564e6e7d432a33e0 (fix(lint): drop dead TestUnwrap::require across workspace — zero-call-site trait method broke clippy -D warnings (pre-push lint gate); needless borrow in resolver, unused tids param in ordering); d4bd96b2a958de5360de520285792fc0cb140a0a (refactor(quality): merge lazy test clusters, real fixture assertions); d97569dab588d0ca7a7428bf039f822abdd27dcd (docs: apply issue-review fixes to README/release tickets); de79b7e911711c82d05483f219a0dc08e28cc8ca (chore(openspec): adopt the 2.1 artifact layout); f5260a541fb4a2ab9d31e5563d6201deae05f4f3 (docs: apply issue-review fixes to README/release tickets)
-- signal: orphan commits — 13 commits in the 14-day window link no tracker id or open work-item path: 0776a1f9fe35a81b3ea94bea97ef924ce20e7dd3 (chore(gates): render the managed gate block from the canonical commands); 1b6ef4ee24da22d0019e353b924568427e6cd355 (refactor(quality): dedupe TestUnwrap traits, shared test_util, lazy-cluster fixes); 2c0f28a0708881806aff213241401f7c4972cc8d (docs(brief): pretender debt fix brief (testaruda) — orchestrator artifact); 4244df564b8861b51d8ec4eb895314276f4c08eb (refactor(quality): extract ordering scenario helpers, split adapter-typescript hotspots); 547847525cc2336bb96fdd03948b455efb63ba81 (refactor(quality): eliminate bare unwrap/expect in test code (1658 sites)); 999ebd9f2968c27c5a3819f4dba3f0805f4943be (docs: file README front-door and release tickets); c2e9f1a078586e74300fed96eee77e16c182b7ab (refactor(quality): pretender gate green — final debt sweep); cd0244b65b126a25520d08501e75bac0f82ec730 (chore(openspec): migrate project.md into config.yaml; pin 2.1.0); d349fb7545eb5852441dc4ab564e6e7d432a33e0 (fix(lint): drop dead TestUnwrap::require across workspace — zero-call-site trait method broke clippy -D warnings (pre-push lint gate); needless borrow in resolver, unused tids param in ordering); d4bd96b2a958de5360de520285792fc0cb140a0a (refactor(quality): merge lazy test clusters, real fixture assertions); d97569dab588d0ca7a7428bf039f822abdd27dcd (docs: apply issue-review fixes to README/release tickets); de79b7e911711c82d05483f219a0dc08e28cc8ca (chore(openspec): adopt the 2.1 artifact layout); f5260a541fb4a2ab9d31e5563d6201deae05f4f3 (docs: apply issue-review fixes to README/release tickets)
+Health: **amber** — basis: signals — owner: none — reason: orphan_commits: 25 commits in the 14-day window link no tracker id or open work-item path: 03a3eedf9d8df9e80edd19aac4c0ea8793269bf0 (Merge pull request #101 from charly-vibes/fix/clojure-selection-contract); 0b683dd45d19572ce6afe451a4b853b8ee8f4789 (test: pin runner-precedence contracts; fix vacuous tests-pass oracle); 1857cc50c051ab411886255d4a59674b08ea0565 (chore(whisper,wai): repo env fact + session-end handoff (close ritual)); 21df5ef892166e7e06a57cfe33d3a3b59a3abb83 (chore(beads): close kx1t/7rz7/ysvm/7r9l + srqu; export); 4cb44e604c3b6bd9543c90d1003c2627523a5868 (fix(adapter-typescript): bun partial selection over-approximates to whole files (rule-of-5 CORR-001)); 540f54c32d7aa65bbd9f3aa842c63c0188ea8ecb (deps: genesis-vibes 0.17 — envelope cli_version param, ErrorRecord.message, NotApplicable); 594bd4cb172ff96374c041fabff6dc2323f15c80 (chore(beads): close pevk + ymzg (fixed in Testimonial.jl); export); 6a62984529b3e809471a0d7bffb453517c372580 (Merge pull request #95 from charly-vibes/fix/safe-empty-selection-exit); 74c604001965206afa5b7c97a8a02d583f5c9703 (fix(adapter-clojure): strip reader metadata from deftest ids; drive custom :main-opts runners positionally); 79d321fad68c258a745c046e6403b30cec9292e3 (chore(beads): close yly9 — fixed in PR #101 (metadata-stripped deftest ids, positional MainOpts selection, non-cognitect Default fallback)); 9348f2d4838e28780aafcf6c70fcb696accee9af (Merge pull request #102 from charly-vibes/chore/release-0.5.11); 95da93357e2a56423374eca64520b004cb8322a9 (test: envelope_version assertion follows genesis-la4 caller-supplied contract); 9a826fb686455979224aae7a68aab7594bcf5890 (chore(wai): tdd-ro5 run complete — handoff, ship-close evidence, run status); b0a41f7fef40057f68e02a4ad6199725d819da8e (Merge pull request #96 from charly-vibes/chore/release-0.5.10); b57754e200f510a939025965eb20ed93296c6520 (chore: release 0.5.10); b84c8c5647eee062885102b7d4d04ee4c1de23b9 (Merge pull request #97 from charly-vibes/fix/open-bugs-wave); c1205e2a9cb0cac62a152e6c150b37347de16545 (chore(beads): export — yly9 claimed in_progress, file 13kc (TIA-ADAPT-018 spec drift follow-up)); c3b4248098686675bf8cb8087711104a8053e94b (Merge pull request #103 from charly-vibes/chore/bd-close-qybw); d953f2b82b3c2d67dd8ea117731a5259ef05fadc (test: genesis compatibility fixture covers git module + 0.13 API pins (dvf, tpf 3.1)); e0912d6355ef3d62a77f26140b1d908fc7ac8ba9 (chore: release 0.5.11); e26dad59b202f962828fa95d6e0cc43f599ebb55 (Merge pull request #100 from charly-vibes/fix/ruleof5-review-followups); ec53c45819b7cdbc6351c0ad89c728d5acbdc792 (fix(wai): release-docs-fresh oracle matches repo changelog heading convention); ef42f57f401585820fd19d08ae1e6d902ae6f535 (refactor: address rule-of-5 review followups); f481516532542f65583cdc416732a244a33fac18 (chore(beads): close ckon/i5oe as shipped in v0.5.10; export); feef7a449963fd4f2b35552ff09ba0af0dce933b (chore(beads): export tracker state (tracked-export invariant))
+- signal: orphan commits — 25 commits in the 14-day window link no tracker id or open work-item path: 03a3eedf9d8df9e80edd19aac4c0ea8793269bf0 (Merge pull request #101 from charly-vibes/fix/clojure-selection-contract); 0b683dd45d19572ce6afe451a4b853b8ee8f4789 (test: pin runner-precedence contracts; fix vacuous tests-pass oracle); 1857cc50c051ab411886255d4a59674b08ea0565 (chore(whisper,wai): repo env fact + session-end handoff (close ritual)); 21df5ef892166e7e06a57cfe33d3a3b59a3abb83 (chore(beads): close kx1t/7rz7/ysvm/7r9l + srqu; export); 4cb44e604c3b6bd9543c90d1003c2627523a5868 (fix(adapter-typescript): bun partial selection over-approximates to whole files (rule-of-5 CORR-001)); 540f54c32d7aa65bbd9f3aa842c63c0188ea8ecb (deps: genesis-vibes 0.17 — envelope cli_version param, ErrorRecord.message, NotApplicable); 594bd4cb172ff96374c041fabff6dc2323f15c80 (chore(beads): close pevk + ymzg (fixed in Testimonial.jl); export); 6a62984529b3e809471a0d7bffb453517c372580 (Merge pull request #95 from charly-vibes/fix/safe-empty-selection-exit); 74c604001965206afa5b7c97a8a02d583f5c9703 (fix(adapter-clojure): strip reader metadata from deftest ids; drive custom :main-opts runners positionally); 79d321fad68c258a745c046e6403b30cec9292e3 (chore(beads): close yly9 — fixed in PR #101 (metadata-stripped deftest ids, positional MainOpts selection, non-cognitect Default fallback)); 9348f2d4838e28780aafcf6c70fcb696accee9af (Merge pull request #102 from charly-vibes/chore/release-0.5.11); 95da93357e2a56423374eca64520b004cb8322a9 (test: envelope_version assertion follows genesis-la4 caller-supplied contract); 9a826fb686455979224aae7a68aab7594bcf5890 (chore(wai): tdd-ro5 run complete — handoff, ship-close evidence, run status); b0a41f7fef40057f68e02a4ad6199725d819da8e (Merge pull request #96 from charly-vibes/chore/release-0.5.10); b57754e200f510a939025965eb20ed93296c6520 (chore: release 0.5.10); b84c8c5647eee062885102b7d4d04ee4c1de23b9 (Merge pull request #97 from charly-vibes/fix/open-bugs-wave); c1205e2a9cb0cac62a152e6c150b37347de16545 (chore(beads): export — yly9 claimed in_progress, file 13kc (TIA-ADAPT-018 spec drift follow-up)); c3b4248098686675bf8cb8087711104a8053e94b (Merge pull request #103 from charly-vibes/chore/bd-close-qybw); d953f2b82b3c2d67dd8ea117731a5259ef05fadc (test: genesis compatibility fixture covers git module + 0.13 API pins (dvf, tpf 3.1)); e0912d6355ef3d62a77f26140b1d908fc7ac8ba9 (chore: release 0.5.11); e26dad59b202f962828fa95d6e0cc43f599ebb55 (Merge pull request #100 from charly-vibes/fix/ruleof5-review-followups); ec53c45819b7cdbc6351c0ad89c728d5acbdc792 (fix(wai): release-docs-fresh oracle matches repo changelog heading convention); ef42f57f401585820fd19d08ae1e6d902ae6f535 (refactor: address rule-of-5 review followups); f481516532542f65583cdc416732a244a33fac18 (chore(beads): close ckon/i5oe as shipped in v0.5.10; export); feef7a449963fd4f2b35552ff09ba0af0dce933b (chore(beads): export tracker state (tracked-export invariant))
 
 ## Sources & freshness
 
 | source | status | observed_at | staleness | detail |
 | --- | --- | --- | --- | --- |
-| beads | present | 2026-11-16T11:53:02Z | fresh | 24 malformed line(s) skipped in .beads/issues.jsonl |
-| git | present | 2026-11-18T16:03:39Z | fresh | none |
+| beads | present | 2026-12-11T14:33:57Z | fresh | none |
+| git | present | 2026-12-03T21:49:05Z | stale | none |
 | openspec | present | 2026-08-05T20:16:41Z | stale | none |
 | whisper | present | 2026-10-14T22:44:23Z | stale | none |
-| curation | present | 2026-11-18T21:12:08Z | fresh | none |
+| curation | present | 2026-11-18T21:12:08Z | stale | none |
 
 Curation: updated_at 2026-11-18T21:12:08Z; confirmed_at none.
 
-Freshness: generated_at 2026-11-18T21:12:08Z; per-source observed_at and staleness are listed above.
+Freshness: generated_at 2026-12-11T14:34:36Z; per-source observed_at and staleness are listed above.

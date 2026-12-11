@@ -1,25 +1,25 @@
 {
   "ok": true,
   "envelope_version": "0.1",
-  "cli_version": "0.1.0",
+  "cli_version": "0.4.0",
   "envelope_kind": "ok",
   "data": {
     "schema_version": "brief.v1",
-    "as_of": "2026-11-18",
-    "generated_at": "2026-11-18T21:12:08.582808647Z",
+    "as_of": "2026-12-11",
+    "generated_at": "2026-12-11T14:34:36.952980643Z",
     "sources": [
       {
         "name": "beads",
         "status": "present",
-        "observed_at": "2026-11-16T11:53:02Z",
+        "observed_at": "2026-12-11T14:33:57Z",
         "staleness": "fresh",
-        "detail": "24 malformed line(s) skipped in .beads/issues.jsonl"
+        "detail": null
       },
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-11-18T16:03:39Z",
-        "staleness": "fresh",
+        "observed_at": "2026-12-03T21:49:05Z",
+        "staleness": "stale",
         "detail": null
       },
       {
@@ -40,7 +40,7 @@
         "name": "curation",
         "status": "present",
         "observed_at": "2026-11-18T21:12:08.576748893Z",
-        "staleness": "fresh",
+        "staleness": "stale",
         "detail": null
       }
     ],
@@ -57,17 +57,125 @@
         "status": "open",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 2,
+        "age_days": 25,
         "reason": null,
         "confirmed_at": null
       },
       {
-        "id": "testaruda-pevk",
-        "title": "Julia adapter discovery must stay within the invoking project",
+        "id": "testaruda-a7ug",
+        "title": "epic: EGRP Phase-3 pilot product repo — e2e tier + scheduled mutation CI",
         "status": "open",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 43,
+        "age_days": 0,
+        "reason": null,
+        "confirmed_at": null
+      },
+      {
+        "id": "testaruda-a7ug.1",
+        "title": "adopt `just e2e`: fresh-clone, random-order suite, CLI surface contract, scale probe (EGRP G11/G12 pilot)",
+        "status": "blocked",
+        "priority": 1,
+        "blocked_by": [],
+        "age_days": 0,
+        "reason": null,
+        "confirmed_at": null
+      },
+      {
+        "id": "testaruda-fh8s",
+        "title": "P1: Upgrade value proposition to falsifiable VP in README, AGENTS.md, openspec",
+        "status": "in_progress",
+        "priority": 1,
+        "blocked_by": [],
+        "age_days": 14,
+        "reason": null,
+        "confirmed_at": null
+      },
+      {
+        "id": "testaruda-g45m",
+        "title": "Implement Hegel property tests",
+        "status": "open",
+        "priority": 1,
+        "blocked_by": [
+          "testaruda-lsz1"
+        ],
+        "age_days": 25,
+        "reason": null,
+        "confirmed_at": null
+      },
+      {
+        "id": "testaruda-jink",
+        "title": "Adopt kaya: research record as the single source of truth",
+        "status": "open",
+        "priority": 1,
+        "blocked_by": [],
+        "age_days": 16,
+        "reason": null,
+        "confirmed_at": null
+      },
+      {
+        "id": "testaruda-jink.1",
+        "title": "Bootstrap kaya record: inventory, seed, capture recipe, kaya check green locally",
+        "status": "open",
+        "priority": 1,
+        "blocked_by": [],
+        "age_days": 16,
+        "reason": null,
+        "confirmed_at": null
+      },
+      {
+        "id": "testaruda-jink.5",
+        "title": "kaya record gates: hooks, CI parity, record-lag",
+        "status": "open",
+        "priority": 1,
+        "blocked_by": [
+          "testaruda-jink.1"
+        ],
+        "age_days": 16,
+        "reason": null,
+        "confirmed_at": null
+      },
+      {
+        "id": "testaruda-jink.6",
+        "title": "kaya publication: generated dossier in docs + link check",
+        "status": "open",
+        "priority": 1,
+        "blocked_by": [
+          "testaruda-jink.5"
+        ],
+        "age_days": 16,
+        "reason": null,
+        "confirmed_at": null
+      },
+      {
+        "id": "testaruda-jink.7",
+        "title": "kaya SSOT cutover: versions.ddl.toml pin + duplicate-doc retirement",
+        "status": "open",
+        "priority": 1,
+        "blocked_by": [
+          "testaruda-jink.6"
+        ],
+        "age_days": 16,
+        "reason": null,
+        "confirmed_at": null
+      },
+      {
+        "id": "testaruda-lsz1",
+        "title": "Research: Hegel property-based testing plan (antithesis-research)",
+        "status": "open",
+        "priority": 1,
+        "blocked_by": [],
+        "age_days": 25,
+        "reason": null,
+        "confirmed_at": null
+      },
+      {
+        "id": "testaruda-13kc",
+        "title": "Reconcile TIA-ADAPT-018 spec drift: clojure node ids/suite kind",
+        "status": "open",
+        "priority": 2,
+        "blocked_by": [],
+        "age_days": 11,
         "reason": null,
         "confirmed_at": null
       },
@@ -77,17 +185,17 @@
         "status": "open",
         "priority": 2,
         "blocked_by": [],
-        "age_days": 35,
+        "age_days": 58,
         "reason": null,
         "confirmed_at": null
       },
       {
-        "id": "testaruda-7r9l",
-        "title": "[bug] exec ingest in CI resolves only 60/333 junit results against a store with 335 discovered items (fresh store, same junit source resolves 321/333 locally)",
+        "id": "testaruda-55zy",
+        "title": "Adapter crate versions don't ride workspace releases — drift checks blind to adapter fixes",
         "status": "open",
         "priority": 2,
         "blocked_by": [],
-        "age_days": 35,
+        "age_days": 11,
         "reason": null,
         "confirmed_at": null
       },
@@ -97,145 +205,61 @@
         "status": "open",
         "priority": 2,
         "blocked_by": [],
-        "age_days": 41,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-kx1t",
-        "title": "Reject malformed existing configuration during selection",
-        "status": "open",
-        "priority": 2,
-        "blocked_by": [],
-        "age_days": 43,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-p7m0",
-        "title": "adoption: genesis provenance footer + ManagedBlockDrift drift lint",
-        "status": "open",
-        "priority": 2,
-        "blocked_by": [],
-        "age_days": 48,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-qybw",
-        "title": "typescript adapter mangles vitest discovery ids into file::t1::t2::t3 chains",
-        "status": "open",
-        "priority": 2,
-        "blocked_by": [],
-        "age_days": 41,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-srqu",
-        "title": "pre-push gate environmentally broken: julia adapter (MbedTLS precompile) + python fixtures (2 unknown results) fail testaruda select --safe; blocks pushing fixes",
-        "status": "open",
-        "priority": 2,
-        "blocked_by": [],
-        "age_days": 42,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-xcgs",
-        "title": "Execute safe full-suite fallback consistently across output formats",
-        "status": "open",
-        "priority": 2,
-        "blocked_by": [
-          "testaruda-yo3i"
-        ],
-        "age_days": 43,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-ymzg",
-        "title": "adapter-julia (Testimonial.jl): run-args runner can't load [extras] test-target deps; ReTestItems.runtests files= kwarg rejected",
-        "status": "open",
-        "priority": 2,
-        "blocked_by": [],
-        "age_days": 49,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-yo3i",
-        "title": "Choose and approve a full-suite fallback contract for unavailable adapter evidence",
-        "status": "open",
-        "priority": 2,
-        "blocked_by": [],
-        "age_days": 43,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-7rz7",
-        "title": "exec: stale-exec lockfile detection — report a previous wedged exec on start",
-        "status": "open",
-        "priority": 3,
-        "blocked_by": [],
-        "age_days": 35,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-di1s",
-        "title": "openspec 1.x upgrade blocked: 8 validation failures under @fission-ai/openspec@1.14.2",
-        "status": "open",
-        "priority": 3,
-        "blocked_by": [],
-        "age_days": 33,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-i5oe",
-        "title": "adapter-typescript: detect_runner misses bun test — runs vitest on bun repos",
-        "status": "open",
-        "priority": 3,
-        "blocked_by": [],
-        "age_days": 49,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-n0hc",
-        "title": "adapter-dotnet/titi: discover returns 0 test items on cold store (round-3 regression?)",
-        "status": "open",
-        "priority": 3,
-        "blocked_by": [],
-        "age_days": 49,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-r9ce",
-        "title": "[backlog] genesis upgrade: pin 0.8.x, latest is 0.13.1 (gh-70 et al.)",
-        "status": "open",
-        "priority": 3,
-        "blocked_by": [],
-        "age_days": 35,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-ysvm",
-        "title": "debug aid: log adapter cmdline + exit status at -v; consider 'testaruda ps'",
-        "status": "open",
-        "priority": 3,
-        "blocked_by": [],
-        "age_days": 35,
+        "age_days": 64,
         "reason": null,
         "confirmed_at": null
       }
     ],
     "blocked": [
       {
+        "id": "testaruda-g45m",
+        "title": "Implement Hegel property tests",
+        "status": "open",
+        "priority": 1,
+        "blocked_by": [
+          "testaruda-lsz1"
+        ],
+        "age_days": 25,
+        "reason": null,
+        "confirmed_at": null
+      },
+      {
+        "id": "testaruda-jink.5",
+        "title": "kaya record gates: hooks, CI parity, record-lag",
+        "status": "open",
+        "priority": 1,
+        "blocked_by": [
+          "testaruda-jink.1"
+        ],
+        "age_days": 16,
+        "reason": null,
+        "confirmed_at": null
+      },
+      {
+        "id": "testaruda-jink.6",
+        "title": "kaya publication: generated dossier in docs + link check",
+        "status": "open",
+        "priority": 1,
+        "blocked_by": [
+          "testaruda-jink.5"
+        ],
+        "age_days": 16,
+        "reason": null,
+        "confirmed_at": null
+      },
+      {
+        "id": "testaruda-jink.7",
+        "title": "kaya SSOT cutover: versions.ddl.toml pin + duplicate-doc retirement",
+        "status": "open",
+        "priority": 1,
+        "blocked_by": [
+          "testaruda-jink.6"
+        ],
+        "age_days": 16,
+        "reason": null,
+        "confirmed_at": null
+      },
+      {
         "id": "testaruda-xcgs",
         "title": "Execute safe full-suite fallback consistently across output formats",
         "status": "open",
@@ -243,7 +267,7 @@
         "blocked_by": [
           "testaruda-yo3i"
         ],
-        "age_days": 43,
+        "age_days": 66,
         "reason": null,
         "confirmed_at": null
       }
@@ -255,47 +279,47 @@
         "status": "open",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 2,
+        "age_days": 25,
         "reason": null,
         "confirmed_at": null
       },
       {
-        "id": "testaruda-pevk",
-        "title": "Julia adapter discovery must stay within the invoking project",
+        "id": "testaruda-a7ug",
+        "title": "epic: EGRP Phase-3 pilot product repo — e2e tier + scheduled mutation CI",
         "status": "open",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 43,
+        "age_days": 0,
         "reason": null,
         "confirmed_at": null
       },
       {
-        "id": "testaruda-47ws",
-        "title": "Docs workflow fails on tag pushes: github-pages environment protection rejects tag-triggered deploys",
+        "id": "testaruda-jink",
+        "title": "Adopt kaya: research record as the single source of truth",
         "status": "open",
-        "priority": 2,
+        "priority": 1,
         "blocked_by": [],
-        "age_days": 35,
+        "age_days": 16,
         "reason": null,
         "confirmed_at": null
       },
       {
-        "id": "testaruda-7r9l",
-        "title": "[bug] exec ingest in CI resolves only 60/333 junit results against a store with 335 discovered items (fresh store, same junit source resolves 321/333 locally)",
+        "id": "testaruda-jink.1",
+        "title": "Bootstrap kaya record: inventory, seed, capture recipe, kaya check green locally",
         "status": "open",
-        "priority": 2,
+        "priority": 1,
         "blocked_by": [],
-        "age_days": 35,
+        "age_days": 16,
         "reason": null,
         "confirmed_at": null
       },
       {
-        "id": "testaruda-7tip",
-        "title": "Dual-format decision: 21 deployed specs are plain openspec format (specodelic block now present, lint skips all)",
+        "id": "testaruda-lsz1",
+        "title": "Research: Hegel property-based testing plan (antithesis-research)",
         "status": "open",
-        "priority": 2,
+        "priority": 1,
         "blocked_by": [],
-        "age_days": 41,
+        "age_days": 25,
         "reason": null,
         "confirmed_at": null
       }
@@ -304,33 +328,33 @@
     "needs_retriage": [],
     "recent": [
       {
-        "sha": "0776a1f9fe35a81b3ea94bea97ef924ce20e7dd3",
-        "committed_at": "2026-11-18T16:03:39Z",
-        "subject": "chore(gates): render the managed gate block from the canonical commands",
+        "sha": "95da93357e2a56423374eca64520b004cb8322a9",
+        "committed_at": "2026-12-03T21:49:05Z",
+        "subject": "test: envelope_version assertion follows genesis-la4 caller-supplied contract",
         "outcome": null
       },
       {
-        "sha": "cd0244b65b126a25520d08501e75bac0f82ec730",
-        "committed_at": "2026-11-18T15:02:45Z",
-        "subject": "chore(openspec): migrate project.md into config.yaml; pin 2.1.0",
+        "sha": "540f54c32d7aa65bbd9f3aa842c63c0188ea8ecb",
+        "committed_at": "2026-12-03T21:43:22Z",
+        "subject": "deps: genesis-vibes 0.17 — envelope cli_version param, ErrorRecord.message, NotApplicable",
         "outcome": null
       },
       {
-        "sha": "de79b7e911711c82d05483f219a0dc08e28cc8ca",
-        "committed_at": "2026-11-18T15:02:45Z",
-        "subject": "chore(openspec): adopt the 2.1 artifact layout",
+        "sha": "d953f2b82b3c2d67dd8ea117731a5259ef05fadc",
+        "committed_at": "2026-12-03T19:23:09Z",
+        "subject": "test: genesis compatibility fixture covers git module + 0.13 API pins (dvf, tpf 3.1)",
         "outcome": null
       },
       {
-        "sha": "f5260a541fb4a2ab9d31e5563d6201deae05f4f3",
-        "committed_at": "2026-11-16T12:04:37Z",
-        "subject": "docs: apply issue-review fixes to README/release tickets",
+        "sha": "c3b4248098686675bf8cb8087711104a8053e94b",
+        "committed_at": "2026-11-30T22:38:38Z",
+        "subject": "Merge pull request #103 from charly-vibes/chore/bd-close-qybw",
         "outcome": null
       },
       {
-        "sha": "d97569dab588d0ca7a7428bf039f822abdd27dcd",
-        "committed_at": "2026-11-16T11:47:17Z",
-        "subject": "docs: apply issue-review fixes to README/release tickets",
+        "sha": "fa6f9d5487af18a6274f45eae27107b3bf36efe3",
+        "committed_at": "2026-11-30T22:28:17Z",
+        "subject": "chore(bd): close testaruda-qybw — '::'-joined ids ratified as canonical",
         "outcome": null
       }
     ],
@@ -340,28 +364,23 @@
       "signals": [
         {
           "kind": "orphan_commits",
-          "reason": "13 commits in the 14-day window link no tracker id or open work-item path: 0776a1f9fe35a81b3ea94bea97ef924ce20e7dd3 (chore(gates): render the managed gate block from the canonical commands); 1b6ef4ee24da22d0019e353b924568427e6cd355 (refactor(quality): dedupe TestUnwrap traits, shared test_util, lazy-cluster fixes); 2c0f28a0708881806aff213241401f7c4972cc8d (docs(brief): pretender debt fix brief (testaruda) — orchestrator artifact); 4244df564b8861b51d8ec4eb895314276f4c08eb (refactor(quality): extract ordering scenario helpers, split adapter-typescript hotspots); 547847525cc2336bb96fdd03948b455efb63ba81 (refactor(quality): eliminate bare unwrap/expect in test code (1658 sites)); 999ebd9f2968c27c5a3819f4dba3f0805f4943be (docs: file README front-door and release tickets); c2e9f1a078586e74300fed96eee77e16c182b7ab (refactor(quality): pretender gate green — final debt sweep); cd0244b65b126a25520d08501e75bac0f82ec730 (chore(openspec): migrate project.md into config.yaml; pin 2.1.0); d349fb7545eb5852441dc4ab564e6e7d432a33e0 (fix(lint): drop dead TestUnwrap::require across workspace — zero-call-site trait method broke clippy -D warnings (pre-push lint gate); needless borrow in resolver, unused tids param in ordering); d4bd96b2a958de5360de520285792fc0cb140a0a (refactor(quality): merge lazy test clusters, real fixture assertions); d97569dab588d0ca7a7428bf039f822abdd27dcd (docs: apply issue-review fixes to README/release tickets); de79b7e911711c82d05483f219a0dc08e28cc8ca (chore(openspec): adopt the 2.1 artifact layout); f5260a541fb4a2ab9d31e5563d6201deae05f4f3 (docs: apply issue-review fixes to README/release tickets)"
+          "reason": "25 commits in the 14-day window link no tracker id or open work-item path: 03a3eedf9d8df9e80edd19aac4c0ea8793269bf0 (Merge pull request #101 from charly-vibes/fix/clojure-selection-contract); 0b683dd45d19572ce6afe451a4b853b8ee8f4789 (test: pin runner-precedence contracts; fix vacuous tests-pass oracle); 1857cc50c051ab411886255d4a59674b08ea0565 (chore(whisper,wai): repo env fact + session-end handoff (close ritual)); 21df5ef892166e7e06a57cfe33d3a3b59a3abb83 (chore(beads): close kx1t/7rz7/ysvm/7r9l + srqu; export); 4cb44e604c3b6bd9543c90d1003c2627523a5868 (fix(adapter-typescript): bun partial selection over-approximates to whole files (rule-of-5 CORR-001)); 540f54c32d7aa65bbd9f3aa842c63c0188ea8ecb (deps: genesis-vibes 0.17 — envelope cli_version param, ErrorRecord.message, NotApplicable); 594bd4cb172ff96374c041fabff6dc2323f15c80 (chore(beads): close pevk + ymzg (fixed in Testimonial.jl); export); 6a62984529b3e809471a0d7bffb453517c372580 (Merge pull request #95 from charly-vibes/fix/safe-empty-selection-exit); 74c604001965206afa5b7c97a8a02d583f5c9703 (fix(adapter-clojure): strip reader metadata from deftest ids; drive custom :main-opts runners positionally); 79d321fad68c258a745c046e6403b30cec9292e3 (chore(beads): close yly9 — fixed in PR #101 (metadata-stripped deftest ids, positional MainOpts selection, non-cognitect Default fallback)); 9348f2d4838e28780aafcf6c70fcb696accee9af (Merge pull request #102 from charly-vibes/chore/release-0.5.11); 95da93357e2a56423374eca64520b004cb8322a9 (test: envelope_version assertion follows genesis-la4 caller-supplied contract); 9a826fb686455979224aae7a68aab7594bcf5890 (chore(wai): tdd-ro5 run complete — handoff, ship-close evidence, run status); b0a41f7fef40057f68e02a4ad6199725d819da8e (Merge pull request #96 from charly-vibes/chore/release-0.5.10); b57754e200f510a939025965eb20ed93296c6520 (chore: release 0.5.10); b84c8c5647eee062885102b7d4d04ee4c1de23b9 (Merge pull request #97 from charly-vibes/fix/open-bugs-wave); c1205e2a9cb0cac62a152e6c150b37347de16545 (chore(beads): export — yly9 claimed in_progress, file 13kc (TIA-ADAPT-018 spec drift follow-up)); c3b4248098686675bf8cb8087711104a8053e94b (Merge pull request #103 from charly-vibes/chore/bd-close-qybw); d953f2b82b3c2d67dd8ea117731a5259ef05fadc (test: genesis compatibility fixture covers git module + 0.13 API pins (dvf, tpf 3.1)); e0912d6355ef3d62a77f26140b1d908fc7ac8ba9 (chore: release 0.5.11); e26dad59b202f962828fa95d6e0cc43f599ebb55 (Merge pull request #100 from charly-vibes/fix/ruleof5-review-followups); ec53c45819b7cdbc6351c0ad89c728d5acbdc792 (fix(wai): release-docs-fresh oracle matches repo changelog heading convention); ef42f57f401585820fd19d08ae1e6d902ae6f535 (refactor: address rule-of-5 review followups); f481516532542f65583cdc416732a244a33fac18 (chore(beads): close ckon/i5oe as shipped in v0.5.10; export); feef7a449963fd4f2b35552ff09ba0af0dce933b (chore(beads): export tracker state (tracked-export invariant))"
         }
       ],
       "owner": null,
-      "reason": "orphan_commits: 13 commits in the 14-day window link no tracker id or open work-item path: 0776a1f9fe35a81b3ea94bea97ef924ce20e7dd3 (chore(gates): render the managed gate block from the canonical commands); 1b6ef4ee24da22d0019e353b924568427e6cd355 (refactor(quality): dedupe TestUnwrap traits, shared test_util, lazy-cluster fixes); 2c0f28a0708881806aff213241401f7c4972cc8d (docs(brief): pretender debt fix brief (testaruda) — orchestrator artifact); 4244df564b8861b51d8ec4eb895314276f4c08eb (refactor(quality): extract ordering scenario helpers, split adapter-typescript hotspots); 547847525cc2336bb96fdd03948b455efb63ba81 (refactor(quality): eliminate bare unwrap/expect in test code (1658 sites)); 999ebd9f2968c27c5a3819f4dba3f0805f4943be (docs: file README front-door and release tickets); c2e9f1a078586e74300fed96eee77e16c182b7ab (refactor(quality): pretender gate green — final debt sweep); cd0244b65b126a25520d08501e75bac0f82ec730 (chore(openspec): migrate project.md into config.yaml; pin 2.1.0); d349fb7545eb5852441dc4ab564e6e7d432a33e0 (fix(lint): drop dead TestUnwrap::require across workspace — zero-call-site trait method broke clippy -D warnings (pre-push lint gate); needless borrow in resolver, unused tids param in ordering); d4bd96b2a958de5360de520285792fc0cb140a0a (refactor(quality): merge lazy test clusters, real fixture assertions); d97569dab588d0ca7a7428bf039f822abdd27dcd (docs: apply issue-review fixes to README/release tickets); de79b7e911711c82d05483f219a0dc08e28cc8ca (chore(openspec): adopt the 2.1 artifact layout); f5260a541fb4a2ab9d31e5563d6201deae05f4f3 (docs: apply issue-review fixes to README/release tickets)"
+      "reason": "orphan_commits: 25 commits in the 14-day window link no tracker id or open work-item path: 03a3eedf9d8df9e80edd19aac4c0ea8793269bf0 (Merge pull request #101 from charly-vibes/fix/clojure-selection-contract); 0b683dd45d19572ce6afe451a4b853b8ee8f4789 (test: pin runner-precedence contracts; fix vacuous tests-pass oracle); 1857cc50c051ab411886255d4a59674b08ea0565 (chore(whisper,wai): repo env fact + session-end handoff (close ritual)); 21df5ef892166e7e06a57cfe33d3a3b59a3abb83 (chore(beads): close kx1t/7rz7/ysvm/7r9l + srqu; export); 4cb44e604c3b6bd9543c90d1003c2627523a5868 (fix(adapter-typescript): bun partial selection over-approximates to whole files (rule-of-5 CORR-001)); 540f54c32d7aa65bbd9f3aa842c63c0188ea8ecb (deps: genesis-vibes 0.17 — envelope cli_version param, ErrorRecord.message, NotApplicable); 594bd4cb172ff96374c041fabff6dc2323f15c80 (chore(beads): close pevk + ymzg (fixed in Testimonial.jl); export); 6a62984529b3e809471a0d7bffb453517c372580 (Merge pull request #95 from charly-vibes/fix/safe-empty-selection-exit); 74c604001965206afa5b7c97a8a02d583f5c9703 (fix(adapter-clojure): strip reader metadata from deftest ids; drive custom :main-opts runners positionally); 79d321fad68c258a745c046e6403b30cec9292e3 (chore(beads): close yly9 — fixed in PR #101 (metadata-stripped deftest ids, positional MainOpts selection, non-cognitect Default fallback)); 9348f2d4838e28780aafcf6c70fcb696accee9af (Merge pull request #102 from charly-vibes/chore/release-0.5.11); 95da93357e2a56423374eca64520b004cb8322a9 (test: envelope_version assertion follows genesis-la4 caller-supplied contract); 9a826fb686455979224aae7a68aab7594bcf5890 (chore(wai): tdd-ro5 run complete — handoff, ship-close evidence, run status); b0a41f7fef40057f68e02a4ad6199725d819da8e (Merge pull request #96 from charly-vibes/chore/release-0.5.10); b57754e200f510a939025965eb20ed93296c6520 (chore: release 0.5.10); b84c8c5647eee062885102b7d4d04ee4c1de23b9 (Merge pull request #97 from charly-vibes/fix/open-bugs-wave); c1205e2a9cb0cac62a152e6c150b37347de16545 (chore(beads): export — yly9 claimed in_progress, file 13kc (TIA-ADAPT-018 spec drift follow-up)); c3b4248098686675bf8cb8087711104a8053e94b (Merge pull request #103 from charly-vibes/chore/bd-close-qybw); d953f2b82b3c2d67dd8ea117731a5259ef05fadc (test: genesis compatibility fixture covers git module + 0.13 API pins (dvf, tpf 3.1)); e0912d6355ef3d62a77f26140b1d908fc7ac8ba9 (chore: release 0.5.11); e26dad59b202f962828fa95d6e0cc43f599ebb55 (Merge pull request #100 from charly-vibes/fix/ruleof5-review-followups); ec53c45819b7cdbc6351c0ad89c728d5acbdc792 (fix(wai): release-docs-fresh oracle matches repo changelog heading convention); ef42f57f401585820fd19d08ae1e6d902ae6f535 (refactor: address rule-of-5 review followups); f481516532542f65583cdc416732a244a33fac18 (chore(beads): close ckon/i5oe as shipped in v0.5.10; export); feef7a449963fd4f2b35552ff09ba0af0dce933b (chore(beads): export tracker state (tracked-export invariant))"
     },
     "truncation": {
       "applied": true,
       "omitted_counts": {
-        "next": 12,
+        "in_flight": 10,
+        "next": 13,
         "recent": 195
       }
     },
-    "head_sha": "0776a1f9fe35a81b3ea94bea97ef924ce20e7dd3",
-    "source_hash": "194f13abb57bae1d4be047b0ed2d7af1e5954b92da3af05fcda7685c353a37b6",
-    "warnings": [
-      {
-        "source": "beads",
-        "code": "beads_parse_error",
-        "detail": "24 malformed line(s) skipped in .beads/issues.jsonl"
-      }
-    ]
+    "head_sha": "95da93357e2a56423374eca64520b004cb8322a9",
+    "source_hash": "a9e2ba978e1f21ccb63a2e86a6c6df812e111e7dcae30aa0687963cbf46af693",
+    "warnings": []
   },
   "warnings": [],
   "hints": [],
