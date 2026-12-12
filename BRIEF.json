@@ -5,8 +5,8 @@
   "envelope_kind": "ok",
   "data": {
     "schema_version": "brief.v1",
-    "as_of": "2026-12-11",
-    "generated_at": "2026-12-11T16:04:22.685416339Z",
+    "as_of": "2026-12-12",
+    "generated_at": "2026-12-12T14:22:58.548269629Z",
     "sources": [
       {
         "name": "beads",
@@ -18,7 +18,7 @@
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-11T14:47:46Z",
+        "observed_at": "2026-12-11T16:04:22Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -57,7 +57,7 @@
         "status": "open",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 25,
+        "age_days": 26,
         "reason": null,
         "confirmed_at": null
       },
@@ -67,7 +67,7 @@
         "status": "open",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 0,
+        "age_days": 1,
         "reason": null,
         "confirmed_at": null
       },
@@ -77,7 +77,7 @@
         "status": "blocked",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 0,
+        "age_days": 1,
         "reason": null,
         "confirmed_at": null
       },
@@ -89,7 +89,7 @@
         "blocked_by": [
           "testaruda-a7ug.1"
         ],
-        "age_days": 0,
+        "age_days": 1,
         "reason": null,
         "confirmed_at": null
       },
@@ -99,7 +99,7 @@
         "status": "in_progress",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 14,
+        "age_days": 15,
         "reason": null,
         "confirmed_at": null
       },
@@ -111,7 +111,7 @@
         "blocked_by": [
           "testaruda-lsz1"
         ],
-        "age_days": 25,
+        "age_days": 26,
         "reason": null,
         "confirmed_at": null
       },
@@ -121,7 +121,7 @@
         "status": "open",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 16,
+        "age_days": 17,
         "reason": null,
         "confirmed_at": null
       },
@@ -131,7 +131,7 @@
         "status": "open",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 16,
+        "age_days": 17,
         "reason": null,
         "confirmed_at": null
       },
@@ -143,7 +143,7 @@
         "blocked_by": [
           "testaruda-jink.1"
         ],
-        "age_days": 16,
+        "age_days": 17,
         "reason": null,
         "confirmed_at": null
       },
@@ -155,7 +155,7 @@
         "blocked_by": [
           "testaruda-jink.5"
         ],
-        "age_days": 16,
+        "age_days": 17,
         "reason": null,
         "confirmed_at": null
       },
@@ -167,7 +167,7 @@
         "blocked_by": [
           "testaruda-jink.6"
         ],
-        "age_days": 16,
+        "age_days": 17,
         "reason": null,
         "confirmed_at": null
       },
@@ -177,7 +177,7 @@
         "status": "open",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 25,
+        "age_days": 26,
         "reason": null,
         "confirmed_at": null
       },
@@ -187,7 +187,7 @@
         "status": "open",
         "priority": 2,
         "blocked_by": [],
-        "age_days": 11,
+        "age_days": 12,
         "reason": null,
         "confirmed_at": null
       },
@@ -197,7 +197,7 @@
         "status": "open",
         "priority": 2,
         "blocked_by": [],
-        "age_days": 58,
+        "age_days": 59,
         "reason": null,
         "confirmed_at": null
       },
@@ -207,7 +207,7 @@
         "status": "open",
         "priority": 2,
         "blocked_by": [],
-        "age_days": 11,
+        "age_days": 12,
         "reason": null,
         "confirmed_at": null
       }
@@ -221,7 +221,7 @@
         "blocked_by": [
           "testaruda-a7ug.1"
         ],
-        "age_days": 0,
+        "age_days": 1,
         "reason": null,
         "confirmed_at": null
       },
@@ -233,7 +233,7 @@
         "blocked_by": [
           "testaruda-lsz1"
         ],
-        "age_days": 25,
+        "age_days": 26,
         "reason": null,
         "confirmed_at": null
       },
@@ -245,7 +245,7 @@
         "blocked_by": [
           "testaruda-jink.1"
         ],
-        "age_days": 16,
+        "age_days": 17,
         "reason": null,
         "confirmed_at": null
       },
@@ -257,7 +257,7 @@
         "blocked_by": [
           "testaruda-jink.5"
         ],
-        "age_days": 16,
+        "age_days": 17,
         "reason": null,
         "confirmed_at": null
       },
@@ -269,7 +269,7 @@
         "blocked_by": [
           "testaruda-jink.6"
         ],
-        "age_days": 16,
+        "age_days": 17,
         "reason": null,
         "confirmed_at": null
       }
@@ -281,7 +281,7 @@
         "status": "open",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 25,
+        "age_days": 26,
         "reason": null,
         "confirmed_at": null
       },
@@ -291,7 +291,7 @@
         "status": "open",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 0,
+        "age_days": 1,
         "reason": null,
         "confirmed_at": null
       },
@@ -301,7 +301,7 @@
         "status": "open",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 16,
+        "age_days": 17,
         "reason": null,
         "confirmed_at": null
       },
@@ -311,7 +311,7 @@
         "status": "open",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 16,
+        "age_days": 17,
         "reason": null,
         "confirmed_at": null
       },
@@ -321,7 +321,7 @@
         "status": "open",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 25,
+        "age_days": 26,
         "reason": null,
         "confirmed_at": null
       }
@@ -329,6 +329,12 @@
     "parked": [],
     "needs_retriage": [],
     "recent": [
+      {
+        "sha": "d1f9ed7cd07583a68cdf9a15aa452097375910d0",
+        "committed_at": "2026-12-11T16:04:22Z",
+        "subject": "beads: EGRP tickets — files metadata as JSON lists, issue-review source prompt, release+reinstall ticket",
+        "outcome": null
+      },
       {
         "sha": "c50825db77efc17ed134e0d9ea47953b82c07ebb",
         "committed_at": "2026-12-11T14:47:46Z",
@@ -352,12 +358,6 @@
         "committed_at": "2026-12-03T21:43:22Z",
         "subject": "deps: genesis-vibes 0.17 — envelope cli_version param, ErrorRecord.message, NotApplicable",
         "outcome": null
-      },
-      {
-        "sha": "d953f2b82b3c2d67dd8ea117731a5259ef05fadc",
-        "committed_at": "2026-12-03T19:23:09Z",
-        "subject": "test: genesis compatibility fixture covers git module + 0.13 API pins (dvf, tpf 3.1)",
-        "outcome": null
       }
     ],
     "health": {
@@ -366,11 +366,11 @@
       "signals": [
         {
           "kind": "orphan_commits",
-          "reason": "27 commits in the 14-day window link no tracker id or open work-item path: 03a3eedf9d8df9e80edd19aac4c0ea8793269bf0 (Merge pull request #101 from charly-vibes/fix/clojure-selection-contract); 0b683dd45d19572ce6afe451a4b853b8ee8f4789 (test: pin runner-precedence contracts; fix vacuous tests-pass oracle); 1857cc50c051ab411886255d4a59674b08ea0565 (chore(whisper,wai): repo env fact + session-end handoff (close ritual)); 21df5ef892166e7e06a57cfe33d3a3b59a3abb83 (chore(beads): close kx1t/7rz7/ysvm/7r9l + srqu; export); 3b27502f929814e8022cd6f85c9b84c3908ccd53 (beads: file EGRP v0.3 implementation tickets (epic + children, phase-ordered)); 4cb44e604c3b6bd9543c90d1003c2627523a5868 (fix(adapter-typescript): bun partial selection over-approximates to whole files (rule-of-5 CORR-001)); 540f54c32d7aa65bbd9f3aa842c63c0188ea8ecb (deps: genesis-vibes 0.17 — envelope cli_version param, ErrorRecord.message, NotApplicable); 594bd4cb172ff96374c041fabff6dc2323f15c80 (chore(beads): close pevk + ymzg (fixed in Testimonial.jl); export); 6a62984529b3e809471a0d7bffb453517c372580 (Merge pull request #95 from charly-vibes/fix/safe-empty-selection-exit); 74c604001965206afa5b7c97a8a02d583f5c9703 (fix(adapter-clojure): strip reader metadata from deftest ids; drive custom :main-opts runners positionally); 79d321fad68c258a745c046e6403b30cec9292e3 (chore(beads): close yly9 — fixed in PR #101 (metadata-stripped deftest ids, positional MainOpts selection, non-cognitect Default fallback)); 9348f2d4838e28780aafcf6c70fcb696accee9af (Merge pull request #102 from charly-vibes/chore/release-0.5.11); 95da93357e2a56423374eca64520b004cb8322a9 (test: envelope_version assertion follows genesis-la4 caller-supplied contract); 9a826fb686455979224aae7a68aab7594bcf5890 (chore(wai): tdd-ro5 run complete — handoff, ship-close evidence, run status); b0a41f7fef40057f68e02a4ad6199725d819da8e (Merge pull request #96 from charly-vibes/chore/release-0.5.10); b57754e200f510a939025965eb20ed93296c6520 (chore: release 0.5.10); b84c8c5647eee062885102b7d4d04ee4c1de23b9 (Merge pull request #97 from charly-vibes/fix/open-bugs-wave); c1205e2a9cb0cac62a152e6c150b37347de16545 (chore(beads): export — yly9 claimed in_progress, file 13kc (TIA-ADAPT-018 spec drift follow-up)); c3b4248098686675bf8cb8087711104a8053e94b (Merge pull request #103 from charly-vibes/chore/bd-close-qybw); c50825db77efc17ed134e0d9ea47953b82c07ebb (beads: apply issue-review fixes to EGRP tickets (splits ≤120m, deps, red gates, files, base_commit, x-repo blocks)); d953f2b82b3c2d67dd8ea117731a5259ef05fadc (test: genesis compatibility fixture covers git module + 0.13 API pins (dvf, tpf 3.1)); e0912d6355ef3d62a77f26140b1d908fc7ac8ba9 (chore: release 0.5.11); e26dad59b202f962828fa95d6e0cc43f599ebb55 (Merge pull request #100 from charly-vibes/fix/ruleof5-review-followups); ec53c45819b7cdbc6351c0ad89c728d5acbdc792 (fix(wai): release-docs-fresh oracle matches repo changelog heading convention); ef42f57f401585820fd19d08ae1e6d902ae6f535 (refactor: address rule-of-5 review followups); f481516532542f65583cdc416732a244a33fac18 (chore(beads): close ckon/i5oe as shipped in v0.5.10; export); feef7a449963fd4f2b35552ff09ba0af0dce933b (chore(beads): export tracker state (tracked-export invariant))"
+          "reason": "16 commits in the 14-day window link no tracker id or open work-item path: 03a3eedf9d8df9e80edd19aac4c0ea8793269bf0 (Merge pull request #101 from charly-vibes/fix/clojure-selection-contract); 0b683dd45d19572ce6afe451a4b853b8ee8f4789 (test: pin runner-precedence contracts; fix vacuous tests-pass oracle); 3b27502f929814e8022cd6f85c9b84c3908ccd53 (beads: file EGRP v0.3 implementation tickets (epic + children, phase-ordered)); 540f54c32d7aa65bbd9f3aa842c63c0188ea8ecb (deps: genesis-vibes 0.17 — envelope cli_version param, ErrorRecord.message, NotApplicable); 74c604001965206afa5b7c97a8a02d583f5c9703 (fix(adapter-clojure): strip reader metadata from deftest ids; drive custom :main-opts runners positionally); 79d321fad68c258a745c046e6403b30cec9292e3 (chore(beads): close yly9 — fixed in PR #101 (metadata-stripped deftest ids, positional MainOpts selection, non-cognitect Default fallback)); 9348f2d4838e28780aafcf6c70fcb696accee9af (Merge pull request #102 from charly-vibes/chore/release-0.5.11); 95da93357e2a56423374eca64520b004cb8322a9 (test: envelope_version assertion follows genesis-la4 caller-supplied contract); 9a826fb686455979224aae7a68aab7594bcf5890 (chore(wai): tdd-ro5 run complete — handoff, ship-close evidence, run status); c1205e2a9cb0cac62a152e6c150b37347de16545 (chore(beads): export — yly9 claimed in_progress, file 13kc (TIA-ADAPT-018 spec drift follow-up)); c3b4248098686675bf8cb8087711104a8053e94b (Merge pull request #103 from charly-vibes/chore/bd-close-qybw); c50825db77efc17ed134e0d9ea47953b82c07ebb (beads: apply issue-review fixes to EGRP tickets (splits ≤120m, deps, red gates, files, base_commit, x-repo blocks)); d1f9ed7cd07583a68cdf9a15aa452097375910d0 (beads: EGRP tickets — files metadata as JSON lists, issue-review source prompt, release+reinstall ticket); d953f2b82b3c2d67dd8ea117731a5259ef05fadc (test: genesis compatibility fixture covers git module + 0.13 API pins (dvf, tpf 3.1)); e0912d6355ef3d62a77f26140b1d908fc7ac8ba9 (chore: release 0.5.11); ec53c45819b7cdbc6351c0ad89c728d5acbdc792 (fix(wai): release-docs-fresh oracle matches repo changelog heading convention)"
         }
       ],
       "owner": null,
-      "reason": "orphan_commits: 27 commits in the 14-day window link no tracker id or open work-item path: 03a3eedf9d8df9e80edd19aac4c0ea8793269bf0 (Merge pull request #101 from charly-vibes/fix/clojure-selection-contract); 0b683dd45d19572ce6afe451a4b853b8ee8f4789 (test: pin runner-precedence contracts; fix vacuous tests-pass oracle); 1857cc50c051ab411886255d4a59674b08ea0565 (chore(whisper,wai): repo env fact + session-end handoff (close ritual)); 21df5ef892166e7e06a57cfe33d3a3b59a3abb83 (chore(beads): close kx1t/7rz7/ysvm/7r9l + srqu; export); 3b27502f929814e8022cd6f85c9b84c3908ccd53 (beads: file EGRP v0.3 implementation tickets (epic + children, phase-ordered)); 4cb44e604c3b6bd9543c90d1003c2627523a5868 (fix(adapter-typescript): bun partial selection over-approximates to whole files (rule-of-5 CORR-001)); 540f54c32d7aa65bbd9f3aa842c63c0188ea8ecb (deps: genesis-vibes 0.17 — envelope cli_version param, ErrorRecord.message, NotApplicable); 594bd4cb172ff96374c041fabff6dc2323f15c80 (chore(beads): close pevk + ymzg (fixed in Testimonial.jl); export); 6a62984529b3e809471a0d7bffb453517c372580 (Merge pull request #95 from charly-vibes/fix/safe-empty-selection-exit); 74c604001965206afa5b7c97a8a02d583f5c9703 (fix(adapter-clojure): strip reader metadata from deftest ids; drive custom :main-opts runners positionally); 79d321fad68c258a745c046e6403b30cec9292e3 (chore(beads): close yly9 — fixed in PR #101 (metadata-stripped deftest ids, positional MainOpts selection, non-cognitect Default fallback)); 9348f2d4838e28780aafcf6c70fcb696accee9af (Merge pull request #102 from charly-vibes/chore/release-0.5.11); 95da93357e2a56423374eca64520b004cb8322a9 (test: envelope_version assertion follows genesis-la4 caller-supplied contract); 9a826fb686455979224aae7a68aab7594bcf5890 (chore(wai): tdd-ro5 run complete — handoff, ship-close evidence, run status); b0a41f7fef40057f68e02a4ad6199725d819da8e (Merge pull request #96 from charly-vibes/chore/release-0.5.10); b57754e200f510a939025965eb20ed93296c6520 (chore: release 0.5.10); b84c8c5647eee062885102b7d4d04ee4c1de23b9 (Merge pull request #97 from charly-vibes/fix/open-bugs-wave); c1205e2a9cb0cac62a152e6c150b37347de16545 (chore(beads): export — yly9 claimed in_progress, file 13kc (TIA-ADAPT-018 spec drift follow-up)); c3b4248098686675bf8cb8087711104a8053e94b (Merge pull request #103 from charly-vibes/chore/bd-close-qybw); c50825db77efc17ed134e0d9ea47953b82c07ebb (beads: apply issue-review fixes to EGRP tickets (splits ≤120m, deps, red gates, files, base_commit, x-repo blocks)); d953f2b82b3c2d67dd8ea117731a5259ef05fadc (test: genesis compatibility fixture covers git module + 0.13 API pins (dvf, tpf 3.1)); e0912d6355ef3d62a77f26140b1d908fc7ac8ba9 (chore: release 0.5.11); e26dad59b202f962828fa95d6e0cc43f599ebb55 (Merge pull request #100 from charly-vibes/fix/ruleof5-review-followups); ec53c45819b7cdbc6351c0ad89c728d5acbdc792 (fix(wai): release-docs-fresh oracle matches repo changelog heading convention); ef42f57f401585820fd19d08ae1e6d902ae6f535 (refactor: address rule-of-5 review followups); f481516532542f65583cdc416732a244a33fac18 (chore(beads): close ckon/i5oe as shipped in v0.5.10; export); feef7a449963fd4f2b35552ff09ba0af0dce933b (chore(beads): export tracker state (tracked-export invariant))"
+      "reason": "orphan_commits: 16 commits in the 14-day window link no tracker id or open work-item path: 03a3eedf9d8df9e80edd19aac4c0ea8793269bf0 (Merge pull request #101 from charly-vibes/fix/clojure-selection-contract); 0b683dd45d19572ce6afe451a4b853b8ee8f4789 (test: pin runner-precedence contracts; fix vacuous tests-pass oracle); 3b27502f929814e8022cd6f85c9b84c3908ccd53 (beads: file EGRP v0.3 implementation tickets (epic + children, phase-ordered)); 540f54c32d7aa65bbd9f3aa842c63c0188ea8ecb (deps: genesis-vibes 0.17 — envelope cli_version param, ErrorRecord.message, NotApplicable); 74c604001965206afa5b7c97a8a02d583f5c9703 (fix(adapter-clojure): strip reader metadata from deftest ids; drive custom :main-opts runners positionally); 79d321fad68c258a745c046e6403b30cec9292e3 (chore(beads): close yly9 — fixed in PR #101 (metadata-stripped deftest ids, positional MainOpts selection, non-cognitect Default fallback)); 9348f2d4838e28780aafcf6c70fcb696accee9af (Merge pull request #102 from charly-vibes/chore/release-0.5.11); 95da93357e2a56423374eca64520b004cb8322a9 (test: envelope_version assertion follows genesis-la4 caller-supplied contract); 9a826fb686455979224aae7a68aab7594bcf5890 (chore(wai): tdd-ro5 run complete — handoff, ship-close evidence, run status); c1205e2a9cb0cac62a152e6c150b37347de16545 (chore(beads): export — yly9 claimed in_progress, file 13kc (TIA-ADAPT-018 spec drift follow-up)); c3b4248098686675bf8cb8087711104a8053e94b (Merge pull request #103 from charly-vibes/chore/bd-close-qybw); c50825db77efc17ed134e0d9ea47953b82c07ebb (beads: apply issue-review fixes to EGRP tickets (splits ≤120m, deps, red gates, files, base_commit, x-repo blocks)); d1f9ed7cd07583a68cdf9a15aa452097375910d0 (beads: EGRP tickets — files metadata as JSON lists, issue-review source prompt, release+reinstall ticket); d953f2b82b3c2d67dd8ea117731a5259ef05fadc (test: genesis compatibility fixture covers git module + 0.13 API pins (dvf, tpf 3.1)); e0912d6355ef3d62a77f26140b1d908fc7ac8ba9 (chore: release 0.5.11); ec53c45819b7cdbc6351c0ad89c728d5acbdc792 (fix(wai): release-docs-fresh oracle matches repo changelog heading convention)"
     },
     "truncation": {
       "applied": true,
@@ -381,8 +381,8 @@
         "recent": 195
       }
     },
-    "head_sha": "c50825db77efc17ed134e0d9ea47953b82c07ebb",
-    "source_hash": "753b54366c72f3467d7ad949a48cc2f694fbd75d61e7d1fde37edc27e3d1a112",
+    "head_sha": "d1f9ed7cd07583a68cdf9a15aa452097375910d0",
+    "source_hash": "6c269ff9b6b8b576d9df0628db13a2149d70ac144da3b53199426304feb3ef2d",
     "warnings": []
   },
   "warnings": [],

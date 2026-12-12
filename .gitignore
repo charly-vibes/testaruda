@@ -58,3 +58,9 @@ docs/src/release.md
 
 # tool data dirs (managed by `ddl init --gates`)
 .pretender/
+
+# tool data dirs (managed by `ddl init --gates`)
+
+# ddl: tracked beads export negates the global ignore (DDL-9kz.2)
+!.beads/
+.beads/embeddeddolt/
