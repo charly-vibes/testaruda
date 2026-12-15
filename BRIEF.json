@@ -1,31 +1,31 @@
 {
   "ok": true,
   "envelope_version": "0.1",
-  "cli_version": "0.4.0",
+  "cli_version": "0.5.0",
   "envelope_kind": "ok",
   "data": {
     "schema_version": "brief.v1",
-    "as_of": "2026-12-12",
-    "generated_at": "2026-12-12T14:22:58.548269629Z",
+    "as_of": "2026-12-15",
+    "generated_at": "2026-12-15T18:47:32.056236570Z",
     "sources": [
       {
         "name": "beads",
         "status": "present",
-        "observed_at": "2026-12-11T16:03:13Z",
+        "observed_at": "2026-12-14T15:46:13Z",
         "staleness": "fresh",
         "detail": null
       },
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-11T16:04:22Z",
+        "observed_at": "2026-12-15T15:42:07Z",
         "staleness": "fresh",
         "detail": null
       },
       {
         "name": "openspec",
         "status": "present",
-        "observed_at": "2026-08-05T20:16:41.785538657Z",
+        "observed_at": "2026-08-05T20:17:50Z",
         "staleness": "stale",
         "detail": null
       },
@@ -57,7 +57,7 @@
         "status": "open",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 26,
+        "age_days": 29,
         "reason": null,
         "confirmed_at": null
       },
@@ -67,7 +67,7 @@
         "status": "open",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 1,
+        "age_days": 4,
         "reason": null,
         "confirmed_at": null
       },
@@ -77,7 +77,7 @@
         "status": "blocked",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 1,
+        "age_days": 4,
         "reason": null,
         "confirmed_at": null
       },
@@ -89,7 +89,7 @@
         "blocked_by": [
           "testaruda-a7ug.1"
         ],
-        "age_days": 1,
+        "age_days": 4,
         "reason": null,
         "confirmed_at": null
       },
@@ -99,7 +99,7 @@
         "status": "in_progress",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 15,
+        "age_days": 18,
         "reason": null,
         "confirmed_at": null
       },
@@ -111,7 +111,7 @@
         "blocked_by": [
           "testaruda-lsz1"
         ],
-        "age_days": 26,
+        "age_days": 29,
         "reason": null,
         "confirmed_at": null
       },
@@ -121,7 +121,7 @@
         "status": "open",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 17,
+        "age_days": 20,
         "reason": null,
         "confirmed_at": null
       },
@@ -131,7 +131,7 @@
         "status": "open",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 17,
+        "age_days": 20,
         "reason": null,
         "confirmed_at": null
       },
@@ -143,7 +143,7 @@
         "blocked_by": [
           "testaruda-jink.1"
         ],
-        "age_days": 17,
+        "age_days": 20,
         "reason": null,
         "confirmed_at": null
       },
@@ -155,7 +155,7 @@
         "blocked_by": [
           "testaruda-jink.5"
         ],
-        "age_days": 17,
+        "age_days": 20,
         "reason": null,
         "confirmed_at": null
       },
@@ -167,7 +167,7 @@
         "blocked_by": [
           "testaruda-jink.6"
         ],
-        "age_days": 17,
+        "age_days": 20,
         "reason": null,
         "confirmed_at": null
       },
@@ -177,7 +177,7 @@
         "status": "open",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 26,
+        "age_days": 29,
         "reason": null,
         "confirmed_at": null
       },
@@ -187,7 +187,7 @@
         "status": "open",
         "priority": 2,
         "blocked_by": [],
-        "age_days": 12,
+        "age_days": 15,
         "reason": null,
         "confirmed_at": null
       },
@@ -197,7 +197,7 @@
         "status": "open",
         "priority": 2,
         "blocked_by": [],
-        "age_days": 59,
+        "age_days": 62,
         "reason": null,
         "confirmed_at": null
       },
@@ -207,7 +207,7 @@
         "status": "open",
         "priority": 2,
         "blocked_by": [],
-        "age_days": 12,
+        "age_days": 15,
         "reason": null,
         "confirmed_at": null
       }
@@ -221,7 +221,7 @@
         "blocked_by": [
           "testaruda-a7ug.1"
         ],
-        "age_days": 1,
+        "age_days": 4,
         "reason": null,
         "confirmed_at": null
       },
@@ -233,7 +233,7 @@
         "blocked_by": [
           "testaruda-lsz1"
         ],
-        "age_days": 26,
+        "age_days": 29,
         "reason": null,
         "confirmed_at": null
       },
@@ -245,7 +245,7 @@
         "blocked_by": [
           "testaruda-jink.1"
         ],
-        "age_days": 17,
+        "age_days": 20,
         "reason": null,
         "confirmed_at": null
       },
@@ -257,7 +257,7 @@
         "blocked_by": [
           "testaruda-jink.5"
         ],
-        "age_days": 17,
+        "age_days": 20,
         "reason": null,
         "confirmed_at": null
       },
@@ -269,7 +269,7 @@
         "blocked_by": [
           "testaruda-jink.6"
         ],
-        "age_days": 17,
+        "age_days": 20,
         "reason": null,
         "confirmed_at": null
       }
@@ -281,7 +281,7 @@
         "status": "open",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 26,
+        "age_days": 29,
         "reason": null,
         "confirmed_at": null
       },
@@ -291,7 +291,7 @@
         "status": "open",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 1,
+        "age_days": 4,
         "reason": null,
         "confirmed_at": null
       },
@@ -301,7 +301,7 @@
         "status": "open",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 17,
+        "age_days": 20,
         "reason": null,
         "confirmed_at": null
       },
@@ -311,7 +311,7 @@
         "status": "open",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 17,
+        "age_days": 20,
         "reason": null,
         "confirmed_at": null
       },
@@ -321,7 +321,7 @@
         "status": "open",
         "priority": 1,
         "blocked_by": [],
-        "age_days": 26,
+        "age_days": 29,
         "reason": null,
         "confirmed_at": null
       }
@@ -330,33 +330,33 @@
     "needs_retriage": [],
     "recent": [
       {
-        "sha": "d1f9ed7cd07583a68cdf9a15aa452097375910d0",
-        "committed_at": "2026-12-11T16:04:22Z",
-        "subject": "beads: EGRP tickets — files metadata as JSON lists, issue-review source prompt, release+reinstall ticket",
+        "sha": "3e762323e9b4130f6545b33bddf407f94c7f0d06",
+        "committed_at": "2026-12-15T15:42:07Z",
+        "subject": "Merge pull request #108 from charly-vibes/feat/ddl-5f0m-env-rollout",
         "outcome": null
       },
       {
-        "sha": "c50825db77efc17ed134e0d9ea47953b82c07ebb",
-        "committed_at": "2026-12-11T14:47:46Z",
-        "subject": "beads: apply issue-review fixes to EGRP tickets (splits ≤120m, deps, red gates, files, base_commit, x-repo blocks)",
+        "sha": "13fdf81b82164d030c5d8974b534b2f246451788",
+        "committed_at": "2026-12-15T15:23:43Z",
+        "subject": "chore: coordinated bump to ddl 0.14.3 (bind_npm_bin wrapper-context fix)",
         "outcome": null
       },
       {
-        "sha": "3b27502f929814e8022cd6f85c9b84c3908ccd53",
-        "committed_at": "2026-12-11T14:34:37Z",
-        "subject": "beads: file EGRP v0.3 implementation tickets (epic + children, phase-ordered)",
+        "sha": "ec5f3bf37f8a6ce507a047a61316d19e1f3f6125",
+        "committed_at": "2026-12-15T14:42:50Z",
+        "subject": "Revert \"fix(ci): rebind openspec's store bin past ddl 0.14.2 bind_npm_bin launcher bug\"",
         "outcome": null
       },
       {
-        "sha": "95da93357e2a56423374eca64520b004cb8322a9",
-        "committed_at": "2026-12-03T21:49:05Z",
-        "subject": "test: envelope_version assertion follows genesis-la4 caller-supplied contract",
+        "sha": "e91c43e82eef1a76fc3c3b958823e81bedb1cd66",
+        "committed_at": "2026-12-15T14:42:32Z",
+        "subject": "fix(ci): rebind openspec's store bin past ddl 0.14.2 bind_npm_bin launcher bug",
         "outcome": null
       },
       {
-        "sha": "540f54c32d7aa65bbd9f3aa842c63c0188ea8ecb",
-        "committed_at": "2026-12-03T21:43:22Z",
-        "subject": "deps: genesis-vibes 0.17 — envelope cli_version param, ErrorRecord.message, NotApplicable",
+        "sha": "2adf04e21a8968ee0fbe60d4e05d85b0052da0f0",
+        "committed_at": "2026-12-15T14:37:24Z",
+        "subject": "fix(ci): drop rust-cache's stale cargo ddl so the pinned bootstrap wins",
         "outcome": null
       }
     ],
@@ -366,23 +366,23 @@
       "signals": [
         {
           "kind": "orphan_commits",
-          "reason": "16 commits in the 14-day window link no tracker id or open work-item path: 03a3eedf9d8df9e80edd19aac4c0ea8793269bf0 (Merge pull request #101 from charly-vibes/fix/clojure-selection-contract); 0b683dd45d19572ce6afe451a4b853b8ee8f4789 (test: pin runner-precedence contracts; fix vacuous tests-pass oracle); 3b27502f929814e8022cd6f85c9b84c3908ccd53 (beads: file EGRP v0.3 implementation tickets (epic + children, phase-ordered)); 540f54c32d7aa65bbd9f3aa842c63c0188ea8ecb (deps: genesis-vibes 0.17 — envelope cli_version param, ErrorRecord.message, NotApplicable); 74c604001965206afa5b7c97a8a02d583f5c9703 (fix(adapter-clojure): strip reader metadata from deftest ids; drive custom :main-opts runners positionally); 79d321fad68c258a745c046e6403b30cec9292e3 (chore(beads): close yly9 — fixed in PR #101 (metadata-stripped deftest ids, positional MainOpts selection, non-cognitect Default fallback)); 9348f2d4838e28780aafcf6c70fcb696accee9af (Merge pull request #102 from charly-vibes/chore/release-0.5.11); 95da93357e2a56423374eca64520b004cb8322a9 (test: envelope_version assertion follows genesis-la4 caller-supplied contract); 9a826fb686455979224aae7a68aab7594bcf5890 (chore(wai): tdd-ro5 run complete — handoff, ship-close evidence, run status); c1205e2a9cb0cac62a152e6c150b37347de16545 (chore(beads): export — yly9 claimed in_progress, file 13kc (TIA-ADAPT-018 spec drift follow-up)); c3b4248098686675bf8cb8087711104a8053e94b (Merge pull request #103 from charly-vibes/chore/bd-close-qybw); c50825db77efc17ed134e0d9ea47953b82c07ebb (beads: apply issue-review fixes to EGRP tickets (splits ≤120m, deps, red gates, files, base_commit, x-repo blocks)); d1f9ed7cd07583a68cdf9a15aa452097375910d0 (beads: EGRP tickets — files metadata as JSON lists, issue-review source prompt, release+reinstall ticket); d953f2b82b3c2d67dd8ea117731a5259ef05fadc (test: genesis compatibility fixture covers git module + 0.13 API pins (dvf, tpf 3.1)); e0912d6355ef3d62a77f26140b1d908fc7ac8ba9 (chore: release 0.5.11); ec53c45819b7cdbc6351c0ad89c728d5acbdc792 (fix(wai): release-docs-fresh oracle matches repo changelog heading convention)"
+          "reason": "13 commits in the 14-day window link no tracker id or open work-item path: 13fdf81b82164d030c5d8974b534b2f246451788 (chore: coordinated bump to ddl 0.14.3 (bind_npm_bin wrapper-context fix)); 2adf04e21a8968ee0fbe60d4e05d85b0052da0f0 (fix(ci): drop rust-cache's stale cargo ddl so the pinned bootstrap wins); 3b27502f929814e8022cd6f85c9b84c3908ccd53 (beads: file EGRP v0.3 implementation tickets (epic + children, phase-ordered)); 3e762323e9b4130f6545b33bddf407f94c7f0d06 (Merge pull request #108 from charly-vibes/feat/ddl-5f0m-env-rollout); 540f54c32d7aa65bbd9f3aa842c63c0188ea8ecb (deps: genesis-vibes 0.17 — envelope cli_version param, ErrorRecord.message, NotApplicable); 61a18bc44d1ffa1482278c8a902fd61855994981 (chore(gates): arm EGRP gates via ddl init --gates (DDL-c0a9.11)); 95da93357e2a56423374eca64520b004cb8322a9 (test: envelope_version assertion follows genesis-la4 caller-supplied contract); c50825db77efc17ed134e0d9ea47953b82c07ebb (beads: apply issue-review fixes to EGRP tickets (splits ≤120m, deps, red gates, files, base_commit, x-repo blocks)); d1f9ed7cd07583a68cdf9a15aa452097375910d0 (beads: EGRP tickets — files metadata as JSON lists, issue-review source prompt, release+reinstall ticket); d953f2b82b3c2d67dd8ea117731a5259ef05fadc (test: genesis compatibility fixture covers git module + 0.13 API pins (dvf, tpf 3.1)); e91c43e82eef1a76fc3c3b958823e81bedb1cd66 (fix(ci): rebind openspec's store bin past ddl 0.14.2 bind_npm_bin launcher bug); ec5f3bf37f8a6ce507a047a61316d19e1f3f6125 (Revert \"fix(ci): rebind openspec's store bin past ddl 0.14.2 bind_npm_bin launcher bug\"); f95297ead9be8b1bafe580de65a37955910b7e7a (chore: declare the tool environment and convert CI to the lock (DDL-5f0m))"
         }
       ],
       "owner": null,
-      "reason": "orphan_commits: 16 commits in the 14-day window link no tracker id or open work-item path: 03a3eedf9d8df9e80edd19aac4c0ea8793269bf0 (Merge pull request #101 from charly-vibes/fix/clojure-selection-contract); 0b683dd45d19572ce6afe451a4b853b8ee8f4789 (test: pin runner-precedence contracts; fix vacuous tests-pass oracle); 3b27502f929814e8022cd6f85c9b84c3908ccd53 (beads: file EGRP v0.3 implementation tickets (epic + children, phase-ordered)); 540f54c32d7aa65bbd9f3aa842c63c0188ea8ecb (deps: genesis-vibes 0.17 — envelope cli_version param, ErrorRecord.message, NotApplicable); 74c604001965206afa5b7c97a8a02d583f5c9703 (fix(adapter-clojure): strip reader metadata from deftest ids; drive custom :main-opts runners positionally); 79d321fad68c258a745c046e6403b30cec9292e3 (chore(beads): close yly9 — fixed in PR #101 (metadata-stripped deftest ids, positional MainOpts selection, non-cognitect Default fallback)); 9348f2d4838e28780aafcf6c70fcb696accee9af (Merge pull request #102 from charly-vibes/chore/release-0.5.11); 95da93357e2a56423374eca64520b004cb8322a9 (test: envelope_version assertion follows genesis-la4 caller-supplied contract); 9a826fb686455979224aae7a68aab7594bcf5890 (chore(wai): tdd-ro5 run complete — handoff, ship-close evidence, run status); c1205e2a9cb0cac62a152e6c150b37347de16545 (chore(beads): export — yly9 claimed in_progress, file 13kc (TIA-ADAPT-018 spec drift follow-up)); c3b4248098686675bf8cb8087711104a8053e94b (Merge pull request #103 from charly-vibes/chore/bd-close-qybw); c50825db77efc17ed134e0d9ea47953b82c07ebb (beads: apply issue-review fixes to EGRP tickets (splits ≤120m, deps, red gates, files, base_commit, x-repo blocks)); d1f9ed7cd07583a68cdf9a15aa452097375910d0 (beads: EGRP tickets — files metadata as JSON lists, issue-review source prompt, release+reinstall ticket); d953f2b82b3c2d67dd8ea117731a5259ef05fadc (test: genesis compatibility fixture covers git module + 0.13 API pins (dvf, tpf 3.1)); e0912d6355ef3d62a77f26140b1d908fc7ac8ba9 (chore: release 0.5.11); ec53c45819b7cdbc6351c0ad89c728d5acbdc792 (fix(wai): release-docs-fresh oracle matches repo changelog heading convention)"
+      "reason": "orphan_commits: 13 commits in the 14-day window link no tracker id or open work-item path: 13fdf81b82164d030c5d8974b534b2f246451788 (chore: coordinated bump to ddl 0.14.3 (bind_npm_bin wrapper-context fix)); 2adf04e21a8968ee0fbe60d4e05d85b0052da0f0 (fix(ci): drop rust-cache's stale cargo ddl so the pinned bootstrap wins); 3b27502f929814e8022cd6f85c9b84c3908ccd53 (beads: file EGRP v0.3 implementation tickets (epic + children, phase-ordered)); 3e762323e9b4130f6545b33bddf407f94c7f0d06 (Merge pull request #108 from charly-vibes/feat/ddl-5f0m-env-rollout); 540f54c32d7aa65bbd9f3aa842c63c0188ea8ecb (deps: genesis-vibes 0.17 — envelope cli_version param, ErrorRecord.message, NotApplicable); 61a18bc44d1ffa1482278c8a902fd61855994981 (chore(gates): arm EGRP gates via ddl init --gates (DDL-c0a9.11)); 95da93357e2a56423374eca64520b004cb8322a9 (test: envelope_version assertion follows genesis-la4 caller-supplied contract); c50825db77efc17ed134e0d9ea47953b82c07ebb (beads: apply issue-review fixes to EGRP tickets (splits ≤120m, deps, red gates, files, base_commit, x-repo blocks)); d1f9ed7cd07583a68cdf9a15aa452097375910d0 (beads: EGRP tickets — files metadata as JSON lists, issue-review source prompt, release+reinstall ticket); d953f2b82b3c2d67dd8ea117731a5259ef05fadc (test: genesis compatibility fixture covers git module + 0.13 API pins (dvf, tpf 3.1)); e91c43e82eef1a76fc3c3b958823e81bedb1cd66 (fix(ci): rebind openspec's store bin past ddl 0.14.2 bind_npm_bin launcher bug); ec5f3bf37f8a6ce507a047a61316d19e1f3f6125 (Revert \"fix(ci): rebind openspec's store bin past ddl 0.14.2 bind_npm_bin launcher bug\"); f95297ead9be8b1bafe580de65a37955910b7e7a (chore: declare the tool environment and convert CI to the lock (DDL-5f0m))"
     },
     "truncation": {
       "applied": true,
       "omitted_counts": {
         "blocked": 1,
-        "in_flight": 11,
-        "next": 13,
+        "in_flight": 12,
+        "next": 14,
         "recent": 195
       }
     },
-    "head_sha": "d1f9ed7cd07583a68cdf9a15aa452097375910d0",
-    "source_hash": "6c269ff9b6b8b576d9df0628db13a2149d70ac144da3b53199426304feb3ef2d",
+    "head_sha": "3e762323e9b4130f6545b33bddf407f94c7f0d06",
+    "source_hash": "43828d21bd2ba84f94058986c08b40a3af9c03b1490920d42be28892bbf02b21",
     "warnings": []
   },
   "warnings": [],
