@@ -33,7 +33,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Install just
-        uses: extractions/setup-just@v2
+        uses: extractions/setup-just@v4
 
       # §4 (as amended by DDL-5e98.1.12): the committed .ddl/tools.lock is
       # the install source (DDL-5f0m rollout). Bootstrap ddl from its pinned
