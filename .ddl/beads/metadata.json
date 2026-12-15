@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "testaruda",
+  "project_id": "5a244056-0803-434e-8a7f-fc663f12b599"
+}
