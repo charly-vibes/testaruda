@@ -101,7 +101,7 @@ ah:
 # is Doubted, regardless of project mode. Wired into pre-commit (lefthook)
 # and CI.
 check-claims:
-    dont prime
+    DONT_DIR=.ddl/dont dont prime
 
 # Gate checks: pretender (src/ only) + ah
 # Runs full scan in tiered mode (advisory for existing issues, catches regressions)
