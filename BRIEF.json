@@ -6,19 +6,19 @@
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-12-15",
-    "generated_at": "2026-12-15T18:47:32.056236570Z",
+    "generated_at": "2026-12-15T18:48:08.539609811Z",
     "sources": [
       {
         "name": "beads",
-        "status": "present",
-        "observed_at": "2026-12-14T15:46:13Z",
-        "staleness": "fresh",
-        "detail": null
+        "status": "missing",
+        "observed_at": null,
+        "staleness": "unknown",
+        "detail": ".beads/issues.jsonl does not exist"
       },
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-15T15:42:07Z",
+        "observed_at": "2026-12-15T18:47:39Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -50,285 +50,18 @@
     },
     "purpose_lite": null,
     "focus": [],
-    "in_flight": [
-      {
-        "id": "testaruda-2t3n",
-        "title": "docs: apply README front-door standard v0.4 (§5.1)",
-        "status": "open",
-        "priority": 1,
-        "blocked_by": [],
-        "age_days": 29,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-a7ug",
-        "title": "epic: EGRP Phase-3 pilot product repo — e2e tier + scheduled mutation CI",
-        "status": "open",
-        "priority": 1,
-        "blocked_by": [],
-        "age_days": 4,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-a7ug.1",
-        "title": "adopt `just e2e` slice 1: fresh-clone + random-order suite probes (EGRP G12 pilot)",
-        "status": "blocked",
-        "priority": 1,
-        "blocked_by": [],
-        "age_days": 4,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-a7ug.3",
-        "title": "adopt `just e2e` slice 2: CLI surface contract + large-repo scale probe (EGRP G11/G12 pilot)",
-        "status": "blocked",
-        "priority": 1,
-        "blocked_by": [
-          "testaruda-a7ug.1"
-        ],
-        "age_days": 4,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-fh8s",
-        "title": "P1: Upgrade value proposition to falsifiable VP in README, AGENTS.md, openspec",
-        "status": "in_progress",
-        "priority": 1,
-        "blocked_by": [],
-        "age_days": 18,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-g45m",
-        "title": "Implement Hegel property tests",
-        "status": "open",
-        "priority": 1,
-        "blocked_by": [
-          "testaruda-lsz1"
-        ],
-        "age_days": 29,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-jink",
-        "title": "Adopt kaya: research record as the single source of truth",
-        "status": "open",
-        "priority": 1,
-        "blocked_by": [],
-        "age_days": 20,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-jink.1",
-        "title": "Bootstrap kaya record: inventory, seed, capture recipe, kaya check green locally",
-        "status": "open",
-        "priority": 1,
-        "blocked_by": [],
-        "age_days": 20,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-jink.5",
-        "title": "kaya record gates: hooks, CI parity, record-lag",
-        "status": "open",
-        "priority": 1,
-        "blocked_by": [
-          "testaruda-jink.1"
-        ],
-        "age_days": 20,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-jink.6",
-        "title": "kaya publication: generated dossier in docs + link check",
-        "status": "open",
-        "priority": 1,
-        "blocked_by": [
-          "testaruda-jink.5"
-        ],
-        "age_days": 20,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-jink.7",
-        "title": "kaya SSOT cutover: versions.ddl.toml pin + duplicate-doc retirement",
-        "status": "open",
-        "priority": 1,
-        "blocked_by": [
-          "testaruda-jink.6"
-        ],
-        "age_days": 20,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-lsz1",
-        "title": "Research: Hegel property-based testing plan (antithesis-research)",
-        "status": "open",
-        "priority": 1,
-        "blocked_by": [],
-        "age_days": 29,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-13kc",
-        "title": "Reconcile TIA-ADAPT-018 spec drift: clojure node ids/suite kind",
-        "status": "open",
-        "priority": 2,
-        "blocked_by": [],
-        "age_days": 15,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-47ws",
-        "title": "Docs workflow fails on tag pushes: github-pages environment protection rejects tag-triggered deploys",
-        "status": "open",
-        "priority": 2,
-        "blocked_by": [],
-        "age_days": 62,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-55zy",
-        "title": "Adapter crate versions don't ride workspace releases — drift checks blind to adapter fixes",
-        "status": "open",
-        "priority": 2,
-        "blocked_by": [],
-        "age_days": 15,
-        "reason": null,
-        "confirmed_at": null
-      }
-    ],
-    "blocked": [
-      {
-        "id": "testaruda-a7ug.3",
-        "title": "adopt `just e2e` slice 2: CLI surface contract + large-repo scale probe (EGRP G11/G12 pilot)",
-        "status": "blocked",
-        "priority": 1,
-        "blocked_by": [
-          "testaruda-a7ug.1"
-        ],
-        "age_days": 4,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-g45m",
-        "title": "Implement Hegel property tests",
-        "status": "open",
-        "priority": 1,
-        "blocked_by": [
-          "testaruda-lsz1"
-        ],
-        "age_days": 29,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-jink.5",
-        "title": "kaya record gates: hooks, CI parity, record-lag",
-        "status": "open",
-        "priority": 1,
-        "blocked_by": [
-          "testaruda-jink.1"
-        ],
-        "age_days": 20,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-jink.6",
-        "title": "kaya publication: generated dossier in docs + link check",
-        "status": "open",
-        "priority": 1,
-        "blocked_by": [
-          "testaruda-jink.5"
-        ],
-        "age_days": 20,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-jink.7",
-        "title": "kaya SSOT cutover: versions.ddl.toml pin + duplicate-doc retirement",
-        "status": "open",
-        "priority": 1,
-        "blocked_by": [
-          "testaruda-jink.6"
-        ],
-        "age_days": 20,
-        "reason": null,
-        "confirmed_at": null
-      }
-    ],
-    "next": [
-      {
-        "id": "testaruda-2t3n",
-        "title": "docs: apply README front-door standard v0.4 (§5.1)",
-        "status": "open",
-        "priority": 1,
-        "blocked_by": [],
-        "age_days": 29,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-a7ug",
-        "title": "epic: EGRP Phase-3 pilot product repo — e2e tier + scheduled mutation CI",
-        "status": "open",
-        "priority": 1,
-        "blocked_by": [],
-        "age_days": 4,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-jink",
-        "title": "Adopt kaya: research record as the single source of truth",
-        "status": "open",
-        "priority": 1,
-        "blocked_by": [],
-        "age_days": 20,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-jink.1",
-        "title": "Bootstrap kaya record: inventory, seed, capture recipe, kaya check green locally",
-        "status": "open",
-        "priority": 1,
-        "blocked_by": [],
-        "age_days": 20,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "testaruda-lsz1",
-        "title": "Research: Hegel property-based testing plan (antithesis-research)",
-        "status": "open",
-        "priority": 1,
-        "blocked_by": [],
-        "age_days": 29,
-        "reason": null,
-        "confirmed_at": null
-      }
-    ],
+    "in_flight": [],
+    "blocked": [],
+    "next": [],
     "parked": [],
     "needs_retriage": [],
     "recent": [
+      {
+        "sha": "35c064c964f71702b0b20326e9c4081efdadf201",
+        "committed_at": "2026-12-15T18:47:39Z",
+        "subject": "chore: fleet pass - ddl 0.15.0, verified bajan/kaya/podras releases, retire versions.ddl.toml, drop unverified escape",
+        "outcome": null
+      },
       {
         "sha": "3e762323e9b4130f6545b33bddf407f94c7f0d06",
         "committed_at": "2026-12-15T15:42:07Z",
@@ -352,38 +85,30 @@
         "committed_at": "2026-12-15T14:42:32Z",
         "subject": "fix(ci): rebind openspec's store bin past ddl 0.14.2 bind_npm_bin launcher bug",
         "outcome": null
-      },
-      {
-        "sha": "2adf04e21a8968ee0fbe60d4e05d85b0052da0f0",
-        "committed_at": "2026-12-15T14:37:24Z",
-        "subject": "fix(ci): drop rust-cache's stale cargo ddl so the pinned bootstrap wins",
-        "outcome": null
       }
     ],
     "health": {
-      "status": "amber",
-      "basis": "signals",
-      "signals": [
-        {
-          "kind": "orphan_commits",
-          "reason": "13 commits in the 14-day window link no tracker id or open work-item path: 13fdf81b82164d030c5d8974b534b2f246451788 (chore: coordinated bump to ddl 0.14.3 (bind_npm_bin wrapper-context fix)); 2adf04e21a8968ee0fbe60d4e05d85b0052da0f0 (fix(ci): drop rust-cache's stale cargo ddl so the pinned bootstrap wins); 3b27502f929814e8022cd6f85c9b84c3908ccd53 (beads: file EGRP v0.3 implementation tickets (epic + children, phase-ordered)); 3e762323e9b4130f6545b33bddf407f94c7f0d06 (Merge pull request #108 from charly-vibes/feat/ddl-5f0m-env-rollout); 540f54c32d7aa65bbd9f3aa842c63c0188ea8ecb (deps: genesis-vibes 0.17 — envelope cli_version param, ErrorRecord.message, NotApplicable); 61a18bc44d1ffa1482278c8a902fd61855994981 (chore(gates): arm EGRP gates via ddl init --gates (DDL-c0a9.11)); 95da93357e2a56423374eca64520b004cb8322a9 (test: envelope_version assertion follows genesis-la4 caller-supplied contract); c50825db77efc17ed134e0d9ea47953b82c07ebb (beads: apply issue-review fixes to EGRP tickets (splits ≤120m, deps, red gates, files, base_commit, x-repo blocks)); d1f9ed7cd07583a68cdf9a15aa452097375910d0 (beads: EGRP tickets — files metadata as JSON lists, issue-review source prompt, release+reinstall ticket); d953f2b82b3c2d67dd8ea117731a5259ef05fadc (test: genesis compatibility fixture covers git module + 0.13 API pins (dvf, tpf 3.1)); e91c43e82eef1a76fc3c3b958823e81bedb1cd66 (fix(ci): rebind openspec's store bin past ddl 0.14.2 bind_npm_bin launcher bug); ec5f3bf37f8a6ce507a047a61316d19e1f3f6125 (Revert \"fix(ci): rebind openspec's store bin past ddl 0.14.2 bind_npm_bin launcher bug\"); f95297ead9be8b1bafe580de65a37955910b7e7a (chore: declare the tool environment and convert CI to the lock (DDL-5f0m))"
-        }
-      ],
+      "status": "unknown",
+      "basis": "none",
+      "signals": [],
       "owner": null,
-      "reason": "orphan_commits: 13 commits in the 14-day window link no tracker id or open work-item path: 13fdf81b82164d030c5d8974b534b2f246451788 (chore: coordinated bump to ddl 0.14.3 (bind_npm_bin wrapper-context fix)); 2adf04e21a8968ee0fbe60d4e05d85b0052da0f0 (fix(ci): drop rust-cache's stale cargo ddl so the pinned bootstrap wins); 3b27502f929814e8022cd6f85c9b84c3908ccd53 (beads: file EGRP v0.3 implementation tickets (epic + children, phase-ordered)); 3e762323e9b4130f6545b33bddf407f94c7f0d06 (Merge pull request #108 from charly-vibes/feat/ddl-5f0m-env-rollout); 540f54c32d7aa65bbd9f3aa842c63c0188ea8ecb (deps: genesis-vibes 0.17 — envelope cli_version param, ErrorRecord.message, NotApplicable); 61a18bc44d1ffa1482278c8a902fd61855994981 (chore(gates): arm EGRP gates via ddl init --gates (DDL-c0a9.11)); 95da93357e2a56423374eca64520b004cb8322a9 (test: envelope_version assertion follows genesis-la4 caller-supplied contract); c50825db77efc17ed134e0d9ea47953b82c07ebb (beads: apply issue-review fixes to EGRP tickets (splits ≤120m, deps, red gates, files, base_commit, x-repo blocks)); d1f9ed7cd07583a68cdf9a15aa452097375910d0 (beads: EGRP tickets — files metadata as JSON lists, issue-review source prompt, release+reinstall ticket); d953f2b82b3c2d67dd8ea117731a5259ef05fadc (test: genesis compatibility fixture covers git module + 0.13 API pins (dvf, tpf 3.1)); e91c43e82eef1a76fc3c3b958823e81bedb1cd66 (fix(ci): rebind openspec's store bin past ddl 0.14.2 bind_npm_bin launcher bug); ec5f3bf37f8a6ce507a047a61316d19e1f3f6125 (Revert \"fix(ci): rebind openspec's store bin past ddl 0.14.2 bind_npm_bin launcher bug\"); f95297ead9be8b1bafe580de65a37955910b7e7a (chore: declare the tool environment and convert CI to the lock (DDL-5f0m))"
+      "reason": null
     },
     "truncation": {
       "applied": true,
       "omitted_counts": {
-        "blocked": 1,
-        "in_flight": 12,
-        "next": 14,
         "recent": 195
       }
     },
-    "head_sha": "3e762323e9b4130f6545b33bddf407f94c7f0d06",
-    "source_hash": "43828d21bd2ba84f94058986c08b40a3af9c03b1490920d42be28892bbf02b21",
-    "warnings": []
+    "head_sha": "35c064c964f71702b0b20326e9c4081efdadf201",
+    "source_hash": "5d38a1ce4905c0b0f20ac6dc010724fbd44f82a88d6fb9ac722a134644e91f9c",
+    "warnings": [
+      {
+        "source": "beads",
+        "code": "beads_missing",
+        "detail": "missing .beads/issues.jsonl"
+      }
+    ]
   },
   "warnings": [],
   "hints": [],
