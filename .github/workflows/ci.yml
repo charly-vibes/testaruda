@@ -35,34 +35,44 @@ jobs:
       - name: Install just
         uses: extractions/setup-just@v2
 
-      - name: Install gate tools
-        # Pinned to locally-verified versions for CI parity with the pre-push
-        # gate (testaruda-b7ks). `espectacular` provides the `ah` binary;
-        # `dont-cli` provides the `dont` binary (epistemic gate, check-claims);
-        # bump versions together with local installs. See also: `ah doctor`.
-        run: |
-          cargo install --locked pretender@0.7.0 espectacular@0.8.0 dont-cli@0.2.2 wai-cli@2026.9.28
-
-      - name: Install ecosystem tools (§4 dogfood matrix, pinned)
-        run: |
-          cargo install --locked dulce-de-leche@0.7.0
-          npm install -g @fission-ai/openspec@2.1.0
-      - name: Install testaruda itself (§4 dogfood — just test's init/exec need it on PATH)
-        # CI was red on main since Oct 16 (testaruda-3x56): the just test
-        # recipe calls `testaruda init`/`exec` but nothing put the binary
-        # on PATH. Installs from this checkout so CI dogfoods the code
-        # under test, not a stale release.
-        run: cargo install --locked --path .
-      - name: Install pytest (python adapter's runner — same as release.yml)
-        run: pip install pytest==9.0.3
-      - name: Install bd (beads, pinned §4)
+      # §4 (as amended by DDL-5e98.1.12): the committed .ddl/tools.lock is
+      # the install source (DDL-5f0m rollout). Bootstrap ddl from its pinned
+      # release (checksums.txt-verified), verify the environment applies
+      # without drift, provision every declared tool through `ddl install`
+      # (checksum-verified release channel into the shared store; the
+      # cargo/npm channels install as `Unverified-build`, design D3), then
+      # let the shims dir lead PATH for the job. ddl itself is the bootstrap
+      # binary — the lock's ddl row is satisfied by the running resolver.
+      # DDL_ALLOW_UNVERIFIED_RELEASE authorizes the legacy rows (bajan
+      # 0.1.0, kaya 0.4.1, podras 0.3.0) whose releases predate
+      # checksummed releases — the documented DDL-yts escape until those
+      # tools cut verified releases.
+      - name: Bootstrap ddl (pinned release, checksum-verified)
         run: |
           tmp=$(mktemp -d)
-          curl -fsSL https://github.com/gastownhall/beads/releases/download/v1.3.0/beads_1.3.0_linux_amd64.tar.gz -o "$tmp/bd.tgz"
-          # extract only the binary — the tarball also ships README/LICENSE/CHANGELOG
-          # which must not clobber the repo checkout
-          tar -xzf "$tmp/bd.tgz" -C "$tmp" bd
-          sudo mv "$tmp/bd" /usr/local/bin/bd
+          cd "$tmp"
+          # sha256sum -c checks the checksums.txt entry against the file
+          # NAME, so download under the published names.
+          curl -fsSLO https://github.com/charly-vibes/dulce-de-leche/releases/download/v0.14.2/ddl_0.14.2_linux_amd64.tar.gz
+          curl -fsSLO https://github.com/charly-vibes/dulce-de-leche/releases/download/v0.14.2/checksums.txt
+          grep 'linux_amd64' checksums.txt | sha256sum -c -
+          tar -xzf ddl_0.14.2_linux_amd64.tar.gz
+          sudo mv ddl /usr/local/bin/ddl
+
+      - name: Verify locked environment (§4, from .ddl/tools.lock)
+        run: ddl sync --locked
+
+      - name: Provision the declared environment (store + shims)
+        env:
+          DDL_ALLOW_UNVERIFIED_RELEASE: "1"
+        run: |
+          for t in ah bajan bd dont kaya openspec podras pretender sad testaruda wai; do
+            ddl install "$t"
+          done
+          echo "$HOME/.ddl/shims" >> "$GITHUB_PATH"
+
+      - name: Install pytest (python adapter's runner — same as release.yml)
+        run: pip install pytest==9.0.3
       # §4 dogfood: installed tools must run, not just install
       - name: Smoke dogfooded tools
         env:
