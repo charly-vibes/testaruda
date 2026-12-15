@@ -74,6 +74,17 @@ jobs:
             ddl install "$t"
           done
           echo "$HOME/.ddl/shims" >> "$GITHUB_PATH"
+          # ddl 0.14.2 bind_npm_bin copies npm's .bin launcher into
+          # <entry>/bin/, whose relative `../dist` import then breaks
+          # (ERR_MODULE_NOT_FOUND). Rebind openspec's bin to the real
+          # launcher inside node_modules until ddl binds the package path
+          # directly.
+          entry="$HOME/.ddl/store/openspec/2.1.0/linux-amd64"
+          real="$entry/node_modules/@fission-ai/openspec/bin/openspec"
+          if [ -f "$real" ]; then
+            printf '#!/usr/bin/env bash\nexec node %q "$@"\n' "$real" > "$entry/bin/openspec"
+            chmod +x "$entry/bin/openspec"
+          fi
 
       - name: Install pytest (python adapter's runner — same as release.yml)
         run: pip install pytest==9.0.3
