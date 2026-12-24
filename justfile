@@ -81,8 +81,14 @@ pre-push: fmt-check lint test gate
     @echo "✅ Pre-push checks passed"
 
 # Full CI gate: fmt + lint + test + build + gate
-ci: fmt-check lint test build-release gate check-claims
+ci: fmt-check lint test build-release gate check-claims standard-gate
     @echo "✅ CI checks passed"
+
+# Fleet standard gate (specodelic-kaji): enrolled in `ddl gates standard`.
+# Accepted gaps live in .ddl/standard.toml with an expiry; delete them as
+# they are fixed. Runs here and via the lefthook pre-push chain.
+standard-gate:
+    ddl gates standard
 
 
 # Format code

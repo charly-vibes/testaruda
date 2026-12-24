@@ -65,7 +65,7 @@ source = "https://github.com/gastownhall/beads/releases/download/v1.3.4/beads_1.
 source = "https://github.com/gastownhall/beads/releases/download/v1.3.4/beads_1.3.4_windows_arm64.zip"
 
 [tools.ddl]
-version = "0.15.1"
+version = "0.15.2"
 
 [tools.dont]
 version = "0.2.2"
@@ -192,6 +192,27 @@ source = "https://github.com/charly-vibes/sad/releases/download/v0.2.0/sad_0.2.0
 
 [tools.sad.targets.windows-arm64]
 source = "https://github.com/charly-vibes/sad/releases/download/v0.2.0/sad_0.2.0_windows_arm64.zip"
+
+[tools.specodelic]
+version = "0.16.0"
+
+[tools.specodelic.targets.darwin-amd64]
+source = "https://github.com/charly-vibes/specodelic/releases/download/v0.16.0/specodelic_0.16.0_darwin_amd64.tar.gz"
+
+[tools.specodelic.targets.darwin-arm64]
+source = "https://github.com/charly-vibes/specodelic/releases/download/v0.16.0/specodelic_0.16.0_darwin_arm64.tar.gz"
+
+[tools.specodelic.targets.linux-amd64]
+source = "https://github.com/charly-vibes/specodelic/releases/download/v0.16.0/specodelic_0.16.0_linux_amd64.tar.gz"
+
+[tools.specodelic.targets.linux-arm64]
+source = "https://github.com/charly-vibes/specodelic/releases/download/v0.16.0/specodelic_0.16.0_linux_arm64.tar.gz"
+
+[tools.specodelic.targets.windows-amd64]
+source = "https://github.com/charly-vibes/specodelic/releases/download/v0.16.0/specodelic_0.16.0_windows_amd64.zip"
+
+[tools.specodelic.targets.windows-arm64]
+source = "https://github.com/charly-vibes/specodelic/releases/download/v0.16.0/specodelic_0.16.0_windows_arm64.zip"
 
 [tools.testaruda]
 version = "0.5.11"
