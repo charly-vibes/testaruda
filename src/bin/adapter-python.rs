@@ -151,18 +151,28 @@ fn cmd_static_deps(cmd: &serde_json::Value) -> serde_json::Value {
 
     let mut unresolved = Vec::new();
     let mut edges = Vec::new();
+    let mut source_edges = Vec::new();
+    let mut test_unresolved = Vec::new();
 
     let test_files = discover_test_files();
     let import_to_tests = build_import_map(&test_files);
+    let module_map = scan_source_modules();
 
     for file in &changed_files {
         resolve_changed_file_deps(
             file,
             &import_to_tests,
             &test_files,
-            &mut edges,
-            &mut unresolved,
+            &mut StaticDepSink {
+                edges: &mut edges,
+                unresolved: &mut unresolved,
+            },
         );
+        // File→file dependency links (testaruda-kqf2): a.py imports b.py.
+        resolve_source_file_deps(file, &module_map, &mut source_edges);
+        // Test→module links that resolve to no project file: "unknown",
+        // never "no dependency" (testaruda-kqf2).
+        resolve_test_file_unknown_imports(file, &module_map, &mut test_unresolved);
     }
 
     let candidates: Vec<String> = test_files
@@ -176,7 +186,196 @@ fn cmd_static_deps(cmd: &serde_json::Value) -> serde_json::Value {
         "edges": edges,
         "unresolved": unresolved,
         "symbol_edges": [],
+        "source_edges": source_edges,
+        "test_unresolved": test_unresolved,
     })
+}
+
+/// A filesystem-backed scan of the project's Python modules (testaruda-kqf2).
+struct ModuleMap {
+    /// Module name → file path (first file wins on namespace collisions).
+    modules: std::collections::HashMap<String, String>,
+    /// Last path segments seen across project modules — the stem-fallback
+    /// resolution set, matching `find_matching_tests` tolerance.
+    stems: std::collections::HashSet<String>,
+    /// First segments (top-level packages/directories) seen in the project —
+    /// used to tell internal-but-unresolved modules from external ones.
+    top_level: std::collections::HashSet<String>,
+}
+
+/// Walk the project (same exclusions as discovery) and map every `.py` file
+/// to its importable module name via `resolve_module_name` — the same layout
+/// resolution (src/ stripping, `__init__.py` package roots) used for test
+/// edges (testaruda-i802, testaruda-16f).
+fn scan_source_modules() -> ModuleMap {
+    let exclude: Vec<String> = DISCOVER_EXCLUDE_DIRS
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+    let mut modules = std::collections::HashMap::new();
+    let mut stems = std::collections::HashSet::new();
+    let mut top_level = std::collections::HashSet::new();
+
+    for entry in walkdir::WalkDir::new(".")
+        .into_iter()
+        .filter_entry(testaruda::config::make_exclude_filter(&exclude))
+        .filter_map(|e| e.ok())
+    {
+        if !entry.file_type().is_file() {
+            continue;
+        }
+        let path = entry.path().to_string_lossy().to_string();
+        let clean_path = path.strip_prefix("./").unwrap_or(&path);
+        if !clean_path.ends_with(".py") {
+            continue;
+        }
+        let module = resolve_module_name(clean_path);
+        modules
+            .entry(module.clone())
+            .or_insert_with(|| clean_path.to_string());
+        if let Some(stem) = module.rsplit('.').next() {
+            stems.insert(stem.to_string());
+        }
+        if let Some(top) = module.split('.').next() {
+            top_level.insert(top.to_string());
+        }
+        // Top-level directory names too: flat-layout packages whose files
+        // were all excluded still mark their name as internal.
+        if let Some(dir0) = clean_path.split('/').next() {
+            if !dir0.ends_with(".py") {
+                top_level.insert(dir0.to_string());
+            }
+        }
+    }
+
+    ModuleMap {
+        modules,
+        stems,
+        top_level,
+    }
+}
+
+/// True when a module name looks internal to the project (its top-level
+/// segment matches a package/directory seen in the project tree).
+fn is_internal_module(module: &str, module_map: &ModuleMap) -> bool {
+    module
+        .split('.')
+        .next()
+        .map(|top| module_map.top_level.contains(top))
+        .unwrap_or(false)
+}
+
+/// Build the JSON object for one classified import (testaruda-xbip status).
+fn classified_import_json(
+    from_file: &str,
+    target: &str,
+    status: &str,
+    reason: String,
+) -> serde_json::Value {
+    serde_json::json!({
+        "from": from_file,
+        "to": target,
+        "status": status,
+        "reason": reason,
+        "weight": 1_000_000,
+        "origin": "static",
+    })
+}
+
+/// Record file→file dependency links for a changed source file
+/// (testaruda-kqf2): the file's imports mapped to project files where
+/// possible (`resolved`), `unresolved` for internal modules no file
+/// satisfies, `external` for third-party/stdlib. Test files are skipped —
+/// their imports already yield test→file edges through the import map.
+fn resolve_source_file_deps(
+    file: &str,
+    module_map: &ModuleMap,
+    source_edges: &mut Vec<serde_json::Value>,
+) {
+    if is_python_test_file(file) {
+        return;
+    }
+    let Ok(content) = std::fs::read_to_string(file) else {
+        return; // unreadable — already reported via `unresolved`
+    };
+    let self_module = resolve_module_name(file);
+    let mut seen = std::collections::HashSet::new();
+    for imp in parse_python_imports(&content, file) {
+        if imp == self_module || !seen.insert(imp.clone()) {
+            continue;
+        }
+        // Exact module match, then stem fallback — same tolerance as
+        // find_matching_tests for test edges.
+        let resolved = module_map.modules.get(&imp).cloned().or_else(|| {
+            let stem = imp.rsplit('.').next().unwrap_or(&imp);
+            module_map.modules.get(stem).cloned()
+        });
+        let edge = match resolved {
+            Some(path) => classified_import_json(
+                file,
+                &path,
+                "resolved",
+                format!("import of '{}' resolved to {}", imp, path),
+            ),
+            None if is_internal_module(&imp, module_map) => classified_import_json(
+                file,
+                &imp,
+                "unresolved",
+                format!(
+                    "module '{}' looks internal but no project file resolves it",
+                    imp
+                ),
+            ),
+            None => classified_import_json(
+                file,
+                &imp,
+                "external",
+                format!(
+                    "module '{}' not found in project files — third-party or stdlib",
+                    imp
+                ),
+            ),
+        };
+        source_edges.push(edge);
+    }
+}
+
+/// Record test→module links that resolve to no project file (testaruda-kqf2).
+/// Only internal-looking modules are recorded — external imports are
+/// genuinely unrelated. These links keep "unknown = run" semantics: a change
+/// to the referenced module over-selects the owning test.
+fn resolve_test_file_unknown_imports(
+    file: &str,
+    module_map: &ModuleMap,
+    test_unresolved: &mut Vec<serde_json::Value>,
+) {
+    if !is_python_test_file(file) {
+        return;
+    }
+    let Ok(content) = std::fs::read_to_string(file) else {
+        return;
+    };
+    let self_module = resolve_module_name(file);
+    let mut seen = std::collections::HashSet::new();
+    for imp in parse_python_imports(&content, file) {
+        if imp == self_module || !seen.insert(imp.clone()) {
+            continue;
+        }
+        if module_map.modules.contains_key(&imp) || module_map.stems.contains(&imp) {
+            continue; // resolvable — a test→file edge already covers it
+        }
+        if is_internal_module(&imp, module_map) {
+            test_unresolved.push(classified_import_json(
+                file,
+                &imp,
+                "unresolved",
+                format!(
+                    "test imports module '{}' that resolves to no project file",
+                    imp
+                ),
+            ));
+        }
+    }
 }
 
 /// Discover all test files by running cmd_discover.
@@ -216,20 +415,26 @@ fn build_import_map(
     import_to_tests
 }
 
+/// Per-file output sinks for the static-deps walk (testaruda-hfm): `edges`
+/// collects test→file links, `unresolved` the files no test reaches.
+struct StaticDepSink<'a> {
+    edges: &'a mut Vec<serde_json::Value>,
+    unresolved: &'a mut Vec<String>,
+}
+
 /// Resolve dependencies for a single changed file, populating edges and unresolved.
 fn resolve_changed_file_deps(
     file: &str,
     import_to_tests: &std::collections::HashMap<String, Vec<(String, String)>>,
     test_files: &[(String, String)],
-    edges: &mut Vec<serde_json::Value>,
-    unresolved: &mut Vec<String>,
+    sink: &mut StaticDepSink<'_>,
 ) {
     let module_name = resolve_module_name(file);
     let matching_tests = find_matching_tests(import_to_tests, &module_name);
 
     if let Some(tests) = matching_tests {
         for (test_node_id, _test_file) in &tests {
-            edges.push(serde_json::json!({
+            sink.edges.push(serde_json::json!({
                 "from": test_node_id,
                 "to": file,
                 "weight": 1_000_000,
@@ -241,7 +446,7 @@ fn resolve_changed_file_deps(
         if is_python_test_file(file) {
             if let Some(test_tuples) = test_files.iter().find(|(_, f)| f == file) {
                 let (test_node_id, _) = test_tuples;
-                edges.push(serde_json::json!({
+                sink.edges.push(serde_json::json!({
                     "from": test_node_id,
                     "to": file,
                     "weight": 1_000_000,
@@ -251,12 +456,14 @@ fn resolve_changed_file_deps(
         }
 
         if std::fs::read_to_string(file).is_err() {
-            unresolved.push(file.to_string());
+            sink.unresolved.push(file.to_string());
         }
     }
 }
 
 /// Find matching tests for a module name, trying exact match then stem fallback.
+/// (Unchanged test→file behavior: testaruda-hfm direction, testaruda-i802
+/// src/ layouts, testaruda-16f relative imports.)
 fn find_matching_tests(
     import_to_tests: &std::collections::HashMap<String, Vec<(String, String)>>,
     module_name: &str,
@@ -606,6 +813,42 @@ fn resolve_runner_prefix(base: &Path) -> Option<Vec<String>> {
     None
 }
 
+/// Global (no project venv) pytest runner prefix.
+///
+/// A bare `pytest` on PATH can be a console script whose shebang targets an
+/// interpreter that no longer has pytest installed (toolchain drift: the
+/// script survives the switch, the module does not) — the runner then dies
+/// with `ModuleNotFoundError` before collecting anything (seen on the
+/// testaruda dogfood: `~/.local/bin/pytest` shebanged a system python
+/// while pytest lived in a newer PATH python). Probe the candidates in
+/// order with `--version` and return the first that answers:
+/// bare `pytest` (unchanged behavior where it works), then `python3 -m
+/// pytest` (the canonical invocation, bound to the `python3` on PATH).
+/// Neither works → bare `pytest`, so a missing pytest still surfaces at
+/// run time exactly as before.
+fn resolve_global_runner_prefix() -> Vec<String> {
+    let candidates = [
+        vec!["pytest".to_string()],
+        vec![
+            "python3".to_string(),
+            "-m".to_string(),
+            "pytest".to_string(),
+        ],
+    ];
+    for prefix in &candidates {
+        let probe = std::process::Command::new(&prefix[0])
+            .args(&prefix[1..])
+            .arg("--version")
+            .output();
+        if let Ok(output) = probe {
+            if output.status.success() {
+                return prefix.clone();
+            }
+        }
+    }
+    vec!["pytest".to_string()]
+}
+
 /// Run-args: return native runner arguments for the selected test set (TIA-ADAPT-007).
 /// Does NOT execute the tests.
 fn cmd_run_args(cmd: &serde_json::Value) -> serde_json::Value {
@@ -626,7 +869,7 @@ fn cmd_run_args(cmd: &serde_json::Value) -> serde_json::Value {
     // Runner resolved from the project-local venv when present (testaruda-n3wn):
     // global pytest fails collection on venv-only dependencies.
     let runner_prefix =
-        resolve_runner_prefix(Path::new(".")).unwrap_or_else(|| vec!["pytest".to_string()]);
+        resolve_runner_prefix(Path::new(".")).unwrap_or_else(resolve_global_runner_prefix);
     let runner_args: Vec<String> = runner_prefix
         .into_iter()
         .chain(selected.iter().cloned())
@@ -1801,7 +2044,22 @@ traceback line 2
             .iter()
             .map(|v| v.as_str().unwrap_or_panic().to_string())
             .collect();
-        assert_eq!(args[0], "pytest", "no venv: global pytest is the fallback");
+        // No venv → global fallback. Which candidate wins depends on the
+        // machine's pytest health (broken bare console script vs healthy
+        // `python3 -m pytest`), so assert the pytest shape, not the exact
+        // prefix — a prefix that cannot answer `--version` is exactly the
+        // ModuleNotFoundError failure this probing exists to avoid.
+        assert!(
+            args[0] == "pytest"
+                || (args[0] == "python3"
+                    && args.get(1).map(String::as_str) == Some("-m")
+                    && args.get(2).map(String::as_str) == Some("pytest")),
+            "no venv: a working global pytest invocation is the fallback, got {args:?}"
+        );
+        assert!(
+            args.contains(&"tests/test_a.py".to_string()),
+            "selected file must still be passed through"
+        );
     }
 
     #[test]

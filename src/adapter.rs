@@ -407,6 +407,8 @@ impl AdapterIO {
             edges: resp.edges.unwrap_or_default(),
             unresolved: resp.unresolved.unwrap_or_default(),
             symbol_edges: resp.symbol_edges.unwrap_or_default(),
+            source_edges: resp.source_edges.unwrap_or_default(),
+            test_unresolved: resp.test_unresolved.unwrap_or_default(),
         })
     }
 
@@ -696,6 +698,42 @@ fn default_origin() -> String {
     "static".to_string()
 }
 
+/// Resolution status of a source-dependency link (testaruda-xbip).
+///
+/// - `Resolved` — the target mapped to a file in the project;
+/// - `External` — the target is third-party/stdlib, genuinely unrelated;
+/// - `Unresolved` — the target looks internal but no file could be mapped.
+///   Unresolved is "unknown", never "no dependency": selection must
+///   over-approximate (TIA-SAFE-004, testaruda-kqf2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SourceEdgeStatus {
+    Resolved,
+    External,
+    Unresolved,
+}
+
+/// A file→file dependency link between source files (testaruda-kqf2), e.g.
+/// `a.py` imports `b.py`. Also carries the unresolved links adapters cannot
+/// map to a file: `to` is then the module/namespace name as written.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SourceEdge {
+    /// The depending file (source path relative to the project root).
+    pub from: String,
+    /// The depended-on file path (resolved) or module name (external/unresolved).
+    pub to: String,
+    pub status: SourceEdgeStatus,
+    /// Why the adapter classified the link this way (testaruda-xbip).
+    #[serde(default)]
+    pub reason: Option<String>,
+    /// Semiring weight (ppm), defaults to multiplicative identity (1_000_000).
+    #[serde(default = "default_weight")]
+    pub weight: u32,
+    /// Origin of the edge (static, runtime, manual).
+    #[serde(default = "default_origin")]
+    pub origin: String,
+}
+
 /// Result of a static-deps command (TIA-ADAPT-005).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StaticDepsResult {
@@ -704,6 +742,16 @@ pub struct StaticDepsResult {
     pub unresolved: Vec<String>,
     #[serde(default)]
     pub symbol_edges: Vec<DepEdge>,
+    /// File→file dependency links (testaruda-kqf2). Empty from adapters that
+    /// predate the field — the serde default keeps the protocol
+    /// backward-compatible.
+    #[serde(default)]
+    pub source_edges: Vec<SourceEdge>,
+    /// Test→module links the adapter could not resolve to a file
+    /// (testaruda-kqf2). These are "unknown": a change to the referenced
+    /// module must over-select, never be treated as "no dependency".
+    #[serde(default)]
+    pub test_unresolved: Vec<SourceEdge>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -713,6 +761,10 @@ struct StaticDepsResponse {
     unresolved: Option<Vec<String>>,
     #[serde(default)]
     symbol_edges: Option<Vec<DepEdge>>,
+    #[serde(default)]
+    source_edges: Option<Vec<SourceEdge>>,
+    #[serde(default)]
+    test_unresolved: Option<Vec<SourceEdge>>,
     #[allow(dead_code)]
     error: Option<String>,
 }
@@ -855,6 +907,26 @@ impl AdapterRegistry {
     /// Returns the default adapter binary name, if set.
     pub fn default_binary(&self) -> Option<&str> {
         self.default.as_deref()
+    }
+
+    /// Distinct adapter command strings in registration order: extensions
+    /// first, then the default. Several extensions can map to one command
+    /// string (e.g. every .NET extension → `"titi testaruda-adapter"`), and
+    /// the handshake — not the extension — is the name→binary source of
+    /// truth, so callers spawn one process per DISTINCT command string.
+    pub fn distinct_binaries(&self) -> Vec<&str> {
+        let mut binaries: Vec<&str> = Vec::new();
+        for (_, b) in self.extensions() {
+            if !binaries.contains(&b) {
+                binaries.push(b);
+            }
+        }
+        if let Some(default) = self.default_binary() {
+            if !binaries.contains(&default) {
+                binaries.push(default);
+            }
+        }
+        binaries
     }
 }
 

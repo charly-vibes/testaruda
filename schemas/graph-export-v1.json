@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/charly-vibes/testaruda/schemas/graph-export-v1.json",
+  "title": "testaruda Graph Export v1",
+  "description": "JSON Schema for `testaruda graph` output (TIA-STORE-003, versioned per testaruda-xbip). Absence of an entry mentioning a file means NO known dependency; status \"unresolved\" means UNKNOWN.",
+  "type": "object",
+  "required": ["format", "schema_version", "content_units", "test_items", "edges", "source_edges", "unresolved_test_links", "run_history"],
+  "properties": {
+    "format": { "const": "testaruda-graph-v1" },
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Bump on breaking changes to the exported shape; consumers gate on this. `testaruda import` refuses exports with a NEWER schema_version."
+    },
+    "content_units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "component", "path", "kind", "fingerprint"],
+        "properties": {
+          "id": { "type": "integer" },
+          "component": { "type": "string" },
+          "path": { "type": "string" },
+          "symbol": { "type": ["string", "null"] },
+          "kind": { "enum": ["source", "config", "fixture", "lockfile", "external"] },
+          "fingerprint": { "type": "string" }
+        }
+      }
+    },
+    "test_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "component", "adapter", "node_id", "quarantined"],
+        "properties": {
+          "id": { "type": "integer" },
+          "component": { "type": "string" },
+          "adapter": { "type": "string" },
+          "node_id": { "type": "string" },
+          "quarantined": { "type": "boolean" }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "description": "Test→file dependency links. A stored row means the adapter mapped both endpoints, so every entry is status \"resolved\".",
+      "items": {
+        "type": "object",
+        "required": ["edge_kind", "status", "from", "to", "environment", "origin", "k", "from_node_id", "to_path"],
+        "properties": {
+          "edge_kind": { "const": "test_to_file" },
+          "status": { "const": "resolved" },
+          "reason": { "type": "null" },
+          "from": { "type": "integer", "description": "test_items.id" },
+          "to": { "type": "integer", "description": "content_units.id" },
+          "environment": { "type": "string" },
+          "origin": { "enum": ["static", "runtime", "manual"] },
+          "k": { "type": "integer", "description": "semiring weight in ppm" },
+          "from_node_id": { "type": "string" },
+          "to_path": { "type": "string" }
+        }
+      }
+    },
+    "source_edges": {
+      "type": "array",
+      "description": "File→file dependency links (testaruda-kqf2) with per-edge resolution status (testaruda-xbip).",
+      "items": {
+        "type": "object",
+        "required": ["edge_kind", "from", "to", "from_path", "to_target", "environment", "origin", "status", "reason", "k"],
+        "properties": {
+          "edge_kind": { "const": "file_to_file" },
+          "from": { "type": "integer", "description": "content_units.id of the depending file" },
+          "to": {
+            "type": ["integer", "null"],
+            "description": "content_units.id of the depended-on file; null for external/unresolved targets"
+          },
+          "from_path": { "type": "string" },
+          "to_target": {
+            "type": "string",
+            "description": "resolved: the file path; external/unresolved: the module/namespace name as written"
+          },
+          "environment": { "type": "string" },
+          "origin": { "enum": ["static", "runtime", "manual"] },
+          "status": {
+            "enum": ["resolved", "external", "unresolved"],
+            "description": "resolved = mapped to a project file; external = third-party/stdlib, genuinely unrelated; unresolved = looks internal but no file mapped — UNKNOWN, never \"no dependency\""
+          },
+          "reason": { "type": ["string", "null"], "description": "why the adapter classified the link this way" },
+          "k": { "type": "integer", "description": "semiring weight in ppm" }
+        }
+      }
+    },
+    "unresolved_test_links": {
+      "type": "array",
+      "description": "Test→module links adapters could not resolve to a file (testaruda-kqf2). Status is always \"unresolved\": a change to the referenced module must over-select, never read as \"no dependency\".",
+      "items": {
+        "type": "object",
+        "required": ["edge_kind", "status", "from", "from_node_id", "target", "environment", "origin", "reason"],
+        "properties": {
+          "edge_kind": { "const": "test_to_module" },
+          "status": { "const": "unresolved" },
+          "from": { "type": "integer", "description": "test_items.id" },
+          "from_node_id": { "type": "string" },
+          "target": { "type": "string", "description": "module name as written" },
+          "environment": { "type": "string" },
+          "origin": { "enum": ["static", "runtime", "manual"] },
+          "reason": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "run_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["test_item_id", "run_id", "outcome", "environment", "node_id"],
+        "properties": {
+          "test_item_id": { "type": "integer" },
+          "run_id": { "type": "string" },
+          "outcome": { "enum": ["passed", "failed", "skipped", "flaky"] },
+          "duration_ms": { "type": ["integer", "null"] },
+          "environment": { "type": "string" },
+          "node_id": { "type": "string" }
+        }
+      }
+    }
+  }
+}

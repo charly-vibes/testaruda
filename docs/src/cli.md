@@ -161,7 +161,26 @@ Ingest test run results to update the model
 
 ## `testaruda graph`
 
-Show the current dependency graph
+Show the current dependency graph as a versioned JSON interchange format
+(testaruda-xbip, `schema_version` = 1, format `testaruda-graph-v1`):
+
+* `content_units` — files known to the store, with fingerprints;
+* `test_items` — discovered tests;
+* `edges` — test→file dependency links (`edge_kind: "test_to_file"`; every
+  stored row is `status: "resolved"`);
+* `source_edges` — file→file dependency links (testaruda-kqf2) with
+  `edge_kind: "file_to_file"` and `status: "resolved" | "external" |
+  "unresolved"` plus a human-readable `reason` per edge. `external` =
+  third-party/stdlib, genuinely unrelated; `unresolved` = looks internal
+  but no file mapped — "unknown";
+* `unresolved_test_links` — test→module links adapters could not resolve
+  (`edge_kind: "test_to_module"`, `status: "unresolved"`);
+* `run_history` — recorded outcomes.
+
+Absence of any entry mentioning a file means NO known dependency;
+`status: "unresolved"` means UNKNOWN — "no edge" and "unknown" are
+distinguishable by design. The `schema_version` field lets consumers gate
+on the format; `testaruda import` refuses exports from a newer schema.
 
 **Usage:** `testaruda graph`
 

@@ -380,6 +380,31 @@ fn discover_and_link_adapter(
             store
                 .store_static_deps(&adapter.name, &result.edges)
                 .map_err(|e| format!("store error: {}", e))?;
+            // File→file dependency links (testaruda-kqf2) and unresolved
+            // test→module links — recorded alongside test→file edges so
+            // selection can follow the transitive closure and keep
+            // "unknown = run" semantics. Deficits are recorded, never fatal.
+            if !result.source_edges.is_empty() {
+                match store.store_source_deps(&result.source_edges) {
+                    Ok(n) if n > 0 => {
+                        eprintln!("  🔗 {} stored {} source→source edges", adapter.name, n)
+                    }
+                    Ok(_) => {}
+                    Err(e) => {
+                        eprintln!("  ⚠️  Source-edge store failed for {}: {}", adapter.name, e)
+                    }
+                }
+            }
+            if !result.test_unresolved.is_empty() {
+                if let Err(e) =
+                    store.store_test_unresolved_links(&adapter.name, &result.test_unresolved)
+                {
+                    eprintln!(
+                        "  ⚠️  Unresolved-link store failed for {}: {}",
+                        adapter.name, e
+                    );
+                }
+            }
             Ok(result.unresolved)
         }
         Err(e) => {
@@ -428,6 +453,10 @@ fn run_uncovered_changed_files(
         match adapter.static_deps(std::slice::from_ref(path)) {
             Ok(result) => {
                 let _ = store.store_static_deps(&adapter.name, &result.edges);
+                // File→file edges + unresolved test links (testaruda-kqf2);
+                // best-effort here too — deficits never block the pipeline.
+                let _ = store.store_source_deps(&result.source_edges);
+                let _ = store.store_test_unresolved_links(&adapter.name, &result.test_unresolved);
                 evidence.unresolved_files.extend(result.unresolved);
             }
             Err(_) => {
@@ -862,6 +891,10 @@ pub fn select(args: SelectArgs) -> miette::Result<()> {
     let evidence_fallback = apply_evidence_fallback(&store, &mut ctx, &evidence, &registry);
     let changed_ids = ctx.changed.clone();
     let unresolved_ids = ctx.unresolved.clone();
+    // Unknown-coverage fail-safe (testaruda-mniy): captured before ctx is
+    // moved into the engine — the engine force-selects every test for
+    // these files (fail-safe at selection, not a must-run injection).
+    let unknown_coverage = ctx.unknown_coverage.clone();
     let engine = Engine::new(&store);
     let selection = engine.select_with_context(ctx, ordering)?;
 
@@ -892,6 +925,35 @@ pub fn select(args: SelectArgs) -> miette::Result<()> {
         if let Some(reason) = &evidence_fallback {
             outcome.reason = reason.clone();
         }
+    }
+    // Unknown coverage fail-safe (testaruda-mniy): a changed file no test
+    // links to — directly or transitively — must not report "safe to skip".
+    // The engine already selected every test; surface the provenance hint
+    // (worded like the testaruda-ls4t over-selection reason). Only when
+    // there IS a test inventory: with zero known tests an empty selection
+    // is literally true and nothing can be missed (TIA-SAFE-001 vacuous).
+    if !unknown_coverage.is_empty() && total_tests > 0 {
+        let files = summarize_paths(&unknown_coverage);
+        eprintln!(
+            "  ⚠️  Unknown coverage for changed file(s) {} — no test links, direct or \
+             transitive; selecting every test for recall safety",
+            files
+        );
+        outcome.code = ci_exit::FULL_RUN;
+        // Both diagnostics name their own cause: an adapter-evidence deficit
+        // keeps its wording (testaruda-0bwk contract), the unknown-coverage
+        // hint is appended so neither hides the other.
+        outcome.reason = match &evidence_fallback {
+            Some(evidence_reason) => format!(
+                "{evidence_reason}; unknown coverage: {} not linked to any test — \
+                 all tests selected for recall safety",
+                files
+            ),
+            None => format!(
+                "unknown coverage: {} not linked to any test — all tests selected for recall safety",
+                files
+            ),
+        };
     }
 
     // Shadow mode (TIA-CI-007) and safe mode (testaruda-ckon) both rewrite
@@ -988,6 +1050,24 @@ fn run_selected_ci_tests(
     Ok(())
 }
 
+/// Compress a path list for a one-line hint: first 5 entries, then a count.
+fn summarize_paths(paths: &[String]) -> String {
+    const MAX_SHOWN: usize = 5;
+    if paths.len() <= MAX_SHOWN {
+        return paths.join(", ");
+    }
+    let shown: Vec<&String> = paths.iter().take(MAX_SHOWN).collect();
+    format!(
+        "{} … and {} more",
+        shown
+            .iter()
+            .map(|s| s.as_str())
+            .collect::<Vec<_>>()
+            .join(", "),
+        paths.len() - MAX_SHOWN
+    )
+}
+
 /// Borrowed view of a `select` run, shared with the output emitter.
 struct SelectState<'a> {
     store: &'a Store,
@@ -1041,8 +1121,9 @@ fn emit_select_output(state: &SelectState) -> miette::Result<()> {
         format,
         agent,
         pre_edit,
-        safe,
         defer_exit,
+        // `safe` is read through `state` by the human emitter.
+        ..
     } = state;
 
     if *agent {
@@ -1067,9 +1148,7 @@ fn emit_select_output(state: &SelectState) -> miette::Result<()> {
         // Use global CliFormat for Human vs Json dispatch (genesis v0.4.0)
         match format.format() {
             OutputFormat::Json => emit_json_plan(selection, outcome, *shadow, *defer_exit)?,
-            OutputFormat::Human => {
-                emit_human_output(selection, outcome, *shadow, *safe, *defer_exit)?
-            }
+            OutputFormat::Human => emit_human_output(state)?,
         }
     }
     Ok(())
@@ -1219,22 +1298,19 @@ fn emit_pre_edit(
     Ok(())
 }
 
-/// Human-readable output (CORR-004: include reason).
-fn emit_human_output(
-    selection: &Selection,
-    outcome: &CiOutcome,
-    shadow: bool,
-    safe: bool,
-    defer_exit: bool,
-) -> miette::Result<()> {
-    let reason_note = outcome.reason();
-    if shadow {
+/// Human-readable output (CORR-004: include reason). Takes the borrowed
+/// `SelectState` view instead of unpacked flags — a run of 3+ bare `bool`
+/// params is a bool_cluster gate violation, and the state already carries
+/// every field the emitter needs.
+fn emit_human_output(state: &SelectState) -> miette::Result<()> {
+    let reason_note = state.outcome.reason();
+    if state.shadow {
         println!("⚠️  Shadow mode — selection computed but all tests should run");
     }
     if reason_note != "selection complete" {
         println!("ℹ️  {}", reason_note);
     }
-    let out = serde_json::to_string_pretty(&selection)
+    let out = serde_json::to_string_pretty(state.selection)
         .map_err(|e| miette!("JSON serialization failed: {}", e))?;
     println!("{}", out);
 
@@ -1243,13 +1319,13 @@ fn emit_human_output(
     use std::io::Write;
     std::io::stdout().flush().ok();
 
-    let code = outcome.exit_code();
+    let code = state.outcome.exit_code();
     if code != 0 {
-        if safe && code == 10 {
+        if state.safe && code == 10 {
             eprintln!("  \u{26a0}\u{fe0f}  Low confidence — running full test suite");
             run_cargo_test_fallback();
         }
-        if !defer_exit {
+        if !state.defer_exit {
             std::process::exit(code);
         }
     }
@@ -1468,12 +1544,11 @@ fn run_ci_tests(ctx: &CiRunCtx) -> miette::Result<()> {
     // Map handshake names (test_items.adapter) to binaries by spawning each
     // distinct registry binary once and reading its handshake name. There is
     // no static name→binary mapping: the handshake is the source of truth.
-    let mut binaries: Vec<&str> = ctx.registry.extensions().map(|(_, b)| b).collect();
-    if let Some(default) = ctx.registry.default_binary() {
-        if !binaries.contains(&default) {
-            binaries.push(default);
-        }
-    }
+    // One spawn per DISTINCT command string: several extensions can map to
+    // the same adapter (e.g. every .NET extension → "titi
+    // testaruda-adapter"), and repeating the spawn per extension would only
+    // repeat the same failure line (and the same doomed process).
+    let binaries = ctx.registry.distinct_binaries();
     let mut known_adapters: Vec<(String, &str)> = Vec::new();
     for binary in &binaries {
         match spawn_adapter(binary, ctx.registry.timeout_ms()) {

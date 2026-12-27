@@ -169,6 +169,13 @@ impl<'a> Engine<'a> {
         }
 
         let mut affected = collect_selection_results(&prog);
+        // Unknown-coverage fail-safe (testaruda-mniy): a changed/unresolved
+        // file with no test links — direct or transitive — selects
+        // EVERYTHING, here at the single point every select/exec path
+        // funnels through.
+        if !ctx.unknown_coverage.is_empty() {
+            force_full_selection(&mut affected, self.store, &ctx)?;
+        }
         apply_ordering(&mut affected, ordering, self.store)?;
 
         Ok(Selection {
@@ -294,6 +301,46 @@ fn collect_selection_results(prog: &AscentProgram) -> Vec<SelectedTest> {
     affected
 }
 
+/// Unknown-coverage fail-safe (testaruda-mniy): top a selection up to the
+/// full test inventory. A changed/unresolved file that no test links to —
+/// directly or transitively — is a coverage hole; reporting an empty,
+/// safe-to-skip selection on it is a recall violation (TIA-SAFE-001). This
+/// is the engine's own decision on `ctx.unknown_coverage`, deliberately not
+/// a must-run injection into `ctx.always_run` (TIA-SAFE-006 keeps must-run
+/// glob-scoped). Already-selected tests keep their edge-derived confidence,
+/// distance and witness; the rest enter with full confidence (TIA-SAFE-007),
+/// no distance and no witness — the same shape the always-run rule yields —
+/// so downstream consumers (agent mode's always-run inference) see a
+/// consistent fact.
+fn force_full_selection(
+    affected: &mut Vec<SelectedTest>,
+    store: &Store,
+    ctx: &crate::store::SelectionContext,
+) -> miette::Result<()> {
+    let selected: std::collections::HashSet<u32> = affected.iter().map(|t| t.id).collect();
+    let mut stmt = store
+        .conn()
+        .prepare("SELECT id FROM test_items")
+        .map_err(|e| miette::miette!("Failed to query test items: {}", e))?;
+    let all: Vec<u32> = stmt
+        .query_map([], |row| row.get::<_, u32>(0))
+        .map_err(|e| miette::miette!("Failed to list test items: {}", e))?
+        .filter_map(|r| r.ok())
+        .collect();
+    for id in all {
+        if !selected.contains(&id) {
+            affected.push(SelectedTest {
+                id,
+                confidence: 1.0,
+                distance: None,
+                witness: None,
+                quarantined: ctx.quarantined.contains(&id),
+            });
+        }
+    }
+    Ok(())
+}
+
 /// Apply test ordering (TIA-SEL-005, TIA-SEL-006, TIA-SEL-007).
 fn apply_ordering(
     affected: &mut [SelectedTest],
@@ -388,6 +435,7 @@ mod tests {
             comp_fallback: vec![],
             test_comp: vec![(10, 1)],
             quarantined: vec![],
+            unknown_coverage: vec![],
             current_environment: "default".to_string(),
             invocation_quality: 1_000_000,
             confidence_threshold: 500_000,

@@ -26,7 +26,7 @@ The core rejects adapters whose `protocol` is not `1`. Capability fields are:
 |---|---|---|
 | `handshake` | `{"command":"handshake"}` | `result`: name, version, protocol, languages, granularity, capabilities |
 | `discover` | `{"command":"discover"}` | `result`: array of `{node_id, suite_kind, file}` |
-| `static-deps` | `{"command":"static-deps","params":{"changed_files":[...]}}` | Top-level `candidates`, `edges`, `unresolved`, and `symbol_edges` arrays |
+| `static-deps` | `{"command":"static-deps","params":{"changed_files":[...]}}` | Top-level `candidates`, `edges`, `unresolved`, `symbol_edges`, `source_edges`, and `test_unresolved` arrays |
 | `fingerprint` | `{"command":"fingerprint","params":{"files":[...]}}` | Top-level `fingerprints` array of `{file, fingerprint, symbol}` |
 | `run-args` | `{"command":"run-args","params":{"selected":[...]}}` | `result`: `{runner_args, collection_path}` |
 | `ingest` | `{"command":"ingest","params":{"run_output":"..."}}` | `result`: `{runtime_edges, per_test_results, external_inputs}` |
@@ -40,6 +40,29 @@ Dependency edges have this shape:
 `weight` is an integer confidence in parts per million. `origin` is `static`,
 `runtime`, or `manual`. Per-test ingestion results contain `test_id`, `outcome`,
 and optional `duration_ms` and `error_text` fields.
+
+### Source-to-source edges (testaruda-kqf2, testaruda-xbip)
+
+Beyond test→file `edges`, adapters that resolve source-file imports return
+`source_edges` — file→file dependency links:
+
+```json
+{"from":"src/a.py","to":"src/b.py","status":"resolved","reason":"import of 'b' resolved to src/b.py","weight":1000000,"origin":"static"}
+```
+
+`status` classifies the link so consumers can distinguish "no edge" (the
+pair is absent) from "unknown":
+
+- `resolved` — `to` is a project file path the import maps to;
+- `external` — `to` is a third-party/stdlib module name, genuinely unrelated;
+- `unresolved` — `to` is a module name that looks internal but maps to no
+  project file. Unresolved is "unknown", never "no dependency": the engine
+  over-approximates on changes to that module (TIA-SAFE-004).
+
+Adapters also return `test_unresolved` — test→module links they could not
+resolve to a file (`from` is a test node ID, `to` the module name, `status`
+always `unresolved`). Both arrays are optional: engines treat a missing
+array as empty, so adapters predating the fields stay compatible.
 
 ## Errors and lifecycle
 

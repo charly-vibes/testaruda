@@ -6,7 +6,7 @@
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-12-15",
-    "generated_at": "2026-12-27T18:01:53.574753311Z",
+    "generated_at": "2026-12-27T21:43:44.197356292Z",
     "sources": [
       {
         "name": "beads",
@@ -18,7 +18,7 @@
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-24T19:57:04Z",
+        "observed_at": "2026-12-27T18:01:53Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -57,6 +57,12 @@
     "needs_retriage": [],
     "recent": [
       {
+        "sha": "3670830890a6d5c4a6808ffc5971287770ff5ae6",
+        "committed_at": "2026-12-27T18:01:53Z",
+        "subject": "beads: file 4 audit tickets — python indirect-dep missed test, file-to-file edges, graph json, rust recall spike (mniy,kqf2,xbip,pybm)",
+        "outcome": null
+      },
+      {
         "sha": "c4dba74058c5b2902715f89c47f2abf50569c2f5",
         "committed_at": "2026-12-24T19:57:04Z",
         "subject": "beads: close testaruda enrollment ticket (testaruda-x1qq)",
@@ -79,12 +85,6 @@
         "committed_at": "2026-12-15T19:55:28Z",
         "subject": "Merge pull request #109 from charly-vibes/feat/fleet-pass-0.15.0",
         "outcome": null
-      },
-      {
-        "sha": "b31355d2ec97fe9be271630e1ceb35f884d7f5e7",
-        "committed_at": "2026-12-15T19:39:52Z",
-        "subject": "chore: micro-pass follow-up - add .wai symlink for released wai",
-        "outcome": null
       }
     ],
     "health": {
@@ -100,8 +100,8 @@
         "recent": 195
       }
     },
-    "head_sha": "c4dba74058c5b2902715f89c47f2abf50569c2f5",
-    "source_hash": "cd3ed06934501287f2cadfa124a8300bead24f48d988f3e8783087c298b2c5fb",
+    "head_sha": "3670830890a6d5c4a6808ffc5971287770ff5ae6",
+    "source_hash": "1b6ab6c70d24298c6a4668a1e82450b4685161c72096a33ccaf2aba0e2ed5671",
     "warnings": [
       {
         "source": "beads",

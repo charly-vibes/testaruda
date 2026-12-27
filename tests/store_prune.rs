@@ -219,6 +219,57 @@ fn prune_is_scoped_to_one_adapter() {
     );
 }
 
+/// A completed discovery walk can list the same node_id twice — e.g. a
+/// line-scan adapter matching one `#[test] fn` name inside two fixture
+/// string literals of one file (tests/adapter_rust.rs `real_unit_test`).
+/// The keep-set is keyed on node_id alone, so the repeat insert is the
+/// identical row: pruning must collapse it, not fail, and must still
+/// remove stale items the walk no longer reports (testaruda-y3iv).
+#[test]
+fn prune_tolerates_duplicate_keep_items_and_still_prunes() {
+    let project = tempfile::tempdir().unwrap_or_panic();
+    let store = Store::open(project.path().to_path_buf()).unwrap_or_panic();
+    store.initialize().unwrap_or_panic();
+
+    seed_with_history(&store, "rust-adapter", "tests::kept_test(Test)");
+    let stale = seed_with_history(&store, "rust-adapter", "tests::gone_test(Test)");
+
+    let kept = item("tests::kept_test(Test)");
+    // The walk reported `kept` twice; `gone` is absent → stale.
+    let pruned = store
+        .prune_stale_test_items(
+            "rust-adapter",
+            &[kept.clone(), kept, item("tests::third(Test)")],
+        )
+        .unwrap_or_panic();
+
+    assert_eq!(pruned, 1, "exactly the absent item is stale");
+    assert_eq!(
+        count(
+            &store,
+            "SELECT COUNT(*) FROM test_items WHERE node_id = 'tests::gone_test(Test)'"
+        ),
+        0,
+        "stale item must still be pruned despite duplicate keep rows"
+    );
+    assert_eq!(
+        count(
+            &store,
+            "SELECT COUNT(*) FROM test_items WHERE node_id = 'tests::kept_test(Test)'"
+        ),
+        1,
+        "kept item stays"
+    );
+    assert_eq!(
+        count(
+            &store,
+            format!("SELECT COUNT(*) FROM run_history WHERE test_item_id = {stale}").as_str()
+        ),
+        0,
+        "stale item's run history cascades away"
+    );
+}
+
 #[test]
 fn prune_cascades_provenance_and_incidents() {
     let project = tempfile::tempdir().unwrap_or_panic();

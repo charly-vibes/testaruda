@@ -183,6 +183,12 @@ fn cmd_static_deps(cmd: &serde_json::Value) -> serde_json::Value {
         }
     }
 
+    // File→file dependency links (testaruda-kqf2). Additive only: `edges`
+    // and `unresolved` keep their existing semantics, so the adapter's
+    // full-run fallback (reporting unlinked files as unresolved, which the
+    // engine treats as "unknown = run") is preserved.
+    let source_edges = build_source_edges(&changed_files, &src_roots);
+
     // All test IDs as candidates
     let candidates: Vec<String> = tests_by_file.values().flat_map(|v| v.clone()).collect();
 
@@ -192,7 +198,226 @@ fn cmd_static_deps(cmd: &serde_json::Value) -> serde_json::Value {
         "edges": edges,
         "unresolved": unresolved,
         "symbol_edges": [],
+        "source_edges": source_edges,
     })
+}
+
+/// Build one classified file→file link (testaruda-xbip status fields).
+fn classified_source_edge(from: &str, to: &str, status: &str, reason: String) -> serde_json::Value {
+    serde_json::json!({
+        "from": from,
+        "to": to,
+        "status": status,
+        "reason": reason,
+        "weight": 1_000_000,
+        "origin": "static",
+    })
+}
+
+/// Crate names this crate depends on (declared in Cargo.toml) — a `use <dep>::…`
+/// reference is classified `external` (genuinely unrelated), not unknown.
+fn external_crate_names() -> Vec<String> {
+    let Ok(content) = std::fs::read_to_string("Cargo.toml") else {
+        return Vec::new();
+    };
+    let Ok(parsed) = toml::from_str::<toml::Value>(&content) else {
+        return Vec::new();
+    };
+    let mut names = std::collections::HashSet::new();
+    for section in ["dependencies", "dev-dependencies"] {
+        if let Some(tbl) = parsed.get(section).and_then(|v| v.as_table()) {
+            for (k, _) in tbl.iter() {
+                names.insert(k.clone());
+            }
+        }
+    }
+    names.into_iter().collect()
+}
+
+/// Per-file context for source-edge classification (testaruda-kqf2).
+struct EdgeCtx<'a> {
+    /// Package src roots a `crate::` path or `mod` declaration resolves
+    /// against.
+    src_roots: &'a [String],
+    /// Declared dependency names (Cargo.toml): a `use <dep>::…` reference
+    /// classifies `external` (genuinely unrelated), not unknown.
+    deps: &'a [String],
+}
+
+/// Build file→file dependency links (testaruda-kqf2) for the changed files:
+///
+/// - `use crate::module::…` and `mod module;` resolved against the package
+///   src roots → `resolved` (file exists) or `unresolved` (looks internal,
+///   no file — "unknown", never "no dependency");
+/// - `use <dep>::…` where `<dep>` is a declared dependency (plus the
+///   stdlib/core/alloc distribution crates) → `external`;
+/// - anything else (relative `super::`/`self::` paths, undeclared crates)
+///   → `unresolved` with the reason, so consumers can tell "unknown" from
+///   "no edge".
+fn build_source_edges(changed_files: &[String], src_roots: &[String]) -> Vec<serde_json::Value> {
+    let deps = external_crate_names();
+    let ctx = EdgeCtx {
+        src_roots,
+        deps: &deps,
+    };
+    let mut edges = Vec::new();
+
+    for file in changed_files {
+        let Ok(content) = std::fs::read_to_string(file) else {
+            continue;
+        };
+        let mut seen = std::collections::HashSet::new();
+
+        for line in content.lines() {
+            edges.extend(source_line_edges(file, line.trim(), &mut seen, &ctx));
+        }
+    }
+
+    edges
+}
+
+/// Classify one source line into 0..n edges, deduplicating repeat
+/// statements per file (`mod:`/use-path keys, same scope as before).
+fn source_line_edges(
+    file: &str,
+    trimmed: &str,
+    seen: &mut std::collections::HashSet<String>,
+    ctx: &EdgeCtx<'_>,
+) -> Vec<serde_json::Value> {
+    // `pub mod foo;` / `mod foo;` — child module files.
+    if let Some(name) = mod_declaration_name(trimmed) {
+        if name.is_empty() || !seen.insert(format!("mod:{name}")) {
+            return Vec::new();
+        }
+        return mod_declaration_edges(file, name, ctx.src_roots);
+    }
+
+    let Some(use_path) = use_statement_path(trimmed) else {
+        return Vec::new();
+    };
+    // Multi-import braces `use a::{b, c};` are not decomposed (same
+    // scope as the test-file resolver).
+    if use_path.is_empty() || use_path.contains('{') || !seen.insert(use_path.to_string()) {
+        return Vec::new();
+    }
+
+    if let Some(rest) = use_path.strip_prefix("crate::") {
+        crate_use_edges(file, rest, ctx.src_roots)
+    } else {
+        classify_use_edge(file, use_path, ctx.deps)
+            .into_iter()
+            .collect()
+    }
+}
+
+/// `pub mod foo;` / `mod foo;` — child module declaration name.
+fn mod_declaration_name(trimmed: &str) -> Option<&str> {
+    trimmed
+        .strip_prefix("pub mod ")
+        .or_else(|| trimmed.strip_prefix("mod "))
+        .and_then(|s| s.strip_suffix(';'))
+        .map(str::trim)
+}
+
+/// `use path;` — the imported path of a use statement.
+fn use_statement_path(trimmed: &str) -> Option<&str> {
+    trimmed
+        .strip_prefix("use ")
+        .and_then(|s| s.strip_suffix(';'))
+        .map(str::trim)
+}
+
+/// Edges for a `mod foo;` declaration: one per child-module file the
+/// package src roots resolve it to, or one unresolved ("unknown") edge.
+fn mod_declaration_edges(file: &str, name: &str, src_roots: &[String]) -> Vec<serde_json::Value> {
+    let targets = resolve_crate_module_to_file(&[name], src_roots);
+    if targets.is_empty() {
+        return vec![classified_source_edge(
+            file,
+            name,
+            "unresolved",
+            format!("mod declaration '{name}' resolves to no project file"),
+        )];
+    }
+    targets
+        .iter()
+        .filter(|t| **t != *file)
+        .map(|t| {
+            classified_source_edge(
+                file,
+                t,
+                "resolved",
+                format!("mod declaration '{name}' resolved to {t}"),
+            )
+        })
+        .collect()
+}
+
+/// Edges for a `crate::…` use path: resolved/unresolved against the
+/// package src roots, never linking a file to itself.
+fn crate_use_edges(file: &str, rest: &str, src_roots: &[String]) -> Vec<serde_json::Value> {
+    let use_path = format!("crate::{rest}");
+    let parts: Vec<&str> = rest.split("::").filter(|p| !p.is_empty()).collect();
+    let targets = resolve_crate_module_to_file(&parts, src_roots);
+    if targets.is_empty() {
+        return vec![classified_source_edge(
+            file,
+            &use_path,
+            "unresolved",
+            format!("path '{use_path}' looks internal but resolves to no project file"),
+        )];
+    }
+    targets
+        .iter()
+        .filter(|t| **t != *file)
+        .map(|t| {
+            classified_source_edge(file, t, "resolved", format!("'{use_path}' resolved to {t}"))
+        })
+        .collect()
+}
+
+/// True for relative `super::`/`self::` paths — they cannot be resolved
+/// file-agnostically.
+fn is_relative_use(use_path: &str) -> bool {
+    use_path.starts_with("super::") || use_path.starts_with("self::")
+}
+
+/// True when the top path segment is the stdlib/core/alloc distribution or
+/// a declared dependency — the reference is `external`, genuinely unrelated.
+fn is_distribution_or_dep(top: &str, deps: &[String]) -> bool {
+    matches!(top, "std" | "core" | "alloc") || deps.iter().any(|d| d.as_str() == top)
+}
+
+/// Classify a non-`crate::` use path: `external` for declared deps and
+/// distribution crates, `unresolved` ("unknown") otherwise; `None` for a
+/// path with an empty top segment (no edge at all).
+fn classify_use_edge(file: &str, use_path: &str, deps: &[String]) -> Option<serde_json::Value> {
+    if is_relative_use(use_path) {
+        return Some(classified_source_edge(
+            file,
+            use_path,
+            "unresolved",
+            format!("relative path '{use_path}' cannot be resolved file-agnostically"),
+        ));
+    }
+
+    let top = use_path.split("::").next().unwrap_or(use_path);
+    if top.is_empty() {
+        return None;
+    }
+
+    let (status, reason) = if is_distribution_or_dep(top, deps) {
+        (
+            "external",
+            format!("'{top}' is a declared dependency or distribution crate"),
+        )
+    } else {
+        (
+            "unresolved",
+            format!("'{use_path}' is neither 'crate::' nor a declared dependency — unknown"),
+        )
+    };
+    Some(classified_source_edge(file, use_path, status, reason))
 }
 
 // ── Cargo.toml parsing ───────────────────────────────────────────────────────

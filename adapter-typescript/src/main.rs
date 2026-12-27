@@ -479,6 +479,11 @@ fn cmd_static_deps(cmd: &serde_json::Value) -> serde_json::Value {
         }
     }
 
+    // File→file dependency links (testaruda-kqf2): each changed file's
+    // imports resolved through the same ImportResolver the test-edge path
+    // uses. Additive only — `edges`/`unresolved` semantics unchanged.
+    let source_edges = build_source_edges(&changed_canonical, &project_root, &resolver);
+
     // Candidate tests: all discovered test node IDs
     let candidates: Vec<String> = test_files.iter().map(|(n, _)| n.clone()).collect();
 
@@ -488,7 +493,80 @@ fn cmd_static_deps(cmd: &serde_json::Value) -> serde_json::Value {
         "edges": edges,
         "unresolved": unresolved,
         "symbol_edges": [],
+        "source_edges": source_edges,
     })
+}
+
+/// Build one classified file→file link (testaruda-xbip status fields).
+fn classified_source_edge(from: &str, to: &str, status: &str, reason: String) -> serde_json::Value {
+    serde_json::json!({
+        "from": from,
+        "to": to,
+        "status": status,
+        "reason": reason,
+        "weight": 1_000_000,
+        "origin": "static",
+    })
+}
+
+/// Build file→file dependency links (testaruda-kqf2) for the changed files:
+///
+/// - imports resolving to a project file → `resolved` (project-relative path);
+/// - relative/absolute imports resolving to nothing → `unresolved`
+///   ("unknown", never "no dependency");
+/// - bare package specifiers → `external` (third-party, genuinely
+///   unrelated); non-code imports (CSS, images) are skipped.
+fn build_source_edges(
+    changed: &[(String, PathBuf)],
+    project_root: &Path,
+    resolver: &resolver::ImportResolver,
+) -> Vec<serde_json::Value> {
+    let mut source_edges = Vec::new();
+    for (orig, canonical) in changed {
+        let Ok(content) = std::fs::read_to_string(canonical) else {
+            continue;
+        };
+        let ext = orig.rsplit_once('.').map(|(_, e)| e).unwrap_or("");
+        let imports = parse_imports_from_source(&content, ext);
+        let dir = canonical.parent().unwrap_or(project_root).to_path_buf();
+        let mut seen = HashSet::new();
+        for imp in imports {
+            if !seen.insert(imp.clone()) {
+                continue;
+            }
+            let resolved = resolver.resolve(&dir, &imp);
+            if let Some(path) = resolved.resolved {
+                if resolved.is_non_code || path == *canonical {
+                    continue;
+                }
+                let rel = path
+                    .strip_prefix(project_root)
+                    .map(|p| p.to_string_lossy().to_string())
+                    .unwrap_or_else(|_| path.to_string_lossy().to_string());
+                source_edges.push(classified_source_edge(
+                    orig,
+                    &rel,
+                    "resolved",
+                    format!("import '{imp}' resolved to {rel}"),
+                ));
+            } else if imp.starts_with('.') || imp.starts_with('/') {
+                source_edges.push(classified_source_edge(
+                    orig,
+                    &imp,
+                    "unresolved",
+                    format!("relative import '{imp}' resolves to no project file"),
+                ));
+            } else {
+                source_edges.push(classified_source_edge(
+                    orig,
+                    &imp,
+                    "external",
+                    format!("import '{imp}' is a package import (not in project)"),
+                ));
+            }
+        }
+    }
+    source_edges
 }
 
 /// For each test file, parse its imports and resolve them to concrete file

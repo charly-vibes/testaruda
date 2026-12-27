@@ -10,12 +10,27 @@ use crate::config::Config;
 use crate::engine::Origin;
 use crate::ONE;
 
+// Schema-v5 source-edge surface, extracted for the file-lines gate; items
+// stay `Store` methods under their existing callers' paths.
+#[path = "store_source_edges.rs"]
+mod source_edges;
+use source_edges::SOURCE_EDGE_TABLES_DDL;
+
 /// Current schema version of the store database.
 /// Increment when making breaking schema changes.
-pub const SCHEMA_VERSION: u32 = 4;
+///
+/// v5: file→file `source_edges` and `unresolved_test_links` tables
+/// (testaruda-kqf2, testaruda-xbip).
+pub const SCHEMA_VERSION: u32 = 5;
 
 /// Name of the internal schema version table.
 const SCHEMA_TABLE: &str = "_schema_version";
+
+/// Schema version of the `testaruda graph --json` interchange format
+/// (testaruda-xbip). Bump on breaking changes to the exported shape so
+/// consumers can distinguish "no edge" (absent) from "unknown"
+/// (present with status `unresolved`) safely per version.
+pub const GRAPH_SCHEMA_VERSION: u32 = 1;
 
 /// The store holds the dependency graph, test history, and run payloads.
 pub struct Store {
@@ -69,6 +84,12 @@ pub struct SelectionContext {
     pub comp_fallback: Vec<u32>,
     pub test_comp: Vec<(u32, u32)>,
     pub quarantined: Vec<u32>,
+    /// Changed/unresolved units with NO known link to any test — direct or
+    /// transitive — or whose incoming links are unresolved ("unknown",
+    /// testaruda-kqf2). Selection fails safe on these (testaruda-mniy): the
+    /// engine force-selects every test instead of reporting an empty,
+    /// safe-to-skip selection on unknown coverage.
+    pub unknown_coverage: Vec<String>,
     /// Current environment fingerprint for scoped queries (TIA-CORE-008).
     pub current_environment: String,
     /// Invocation-level quality multiplier in ppm (TIA-CONF-002).
@@ -274,6 +295,13 @@ impl Store {
                 ON content_units(component, path) WHERE symbol IS NULL;
             CREATE UNIQUE INDEX IF NOT EXISTS ux_cu_path_sym
                 ON content_units(component, path, symbol) WHERE symbol IS NOT NULL;").map_err(|e| miette::miette!("Failed to initialize schema: {}", e))?;
+        // v5 tables (file→file edges + unresolved test links) live with the
+        // rest of the schema-v5 surface in `source_edges` (testaruda-kqf2);
+        // idempotent DDL, executed after the base schema like the pre-split
+        // batch did.
+        self.conn
+            .execute_batch(SOURCE_EDGE_TABLES_DDL)
+            .map_err(|e| miette::miette!("Failed to initialize schema: {}", e))?;
         Ok(())
     }
 
@@ -358,6 +386,13 @@ impl Store {
                             ON content_units(component, path, symbol) WHERE symbol IS NOT NULL;",
                     )
                     .map_err(|e| miette::miette!("Failed to add content_unit unique indexes: {}", e))?;
+            }
+            // v4 → v5: file→file dependency edges + unresolved test links
+            // (testaruda-kqf2, testaruda-xbip)
+            (4, 5) => {
+                self.conn
+                    .execute_batch(SOURCE_EDGE_TABLES_DDL)
+                    .map_err(|e| miette::miette!("Failed to create source edge tables: {}", e))?;
             }
             _ => {
                 return Err(miette::miette!(
@@ -720,6 +755,7 @@ impl Store {
             comp_fallback: Vec::new(),
             test_comp: Vec::new(),
             quarantined: Vec::new(),
+            unknown_coverage: Vec::new(),
             current_environment: "default".to_string(),
             invocation_quality: ONE,
             confidence_threshold: ONE,
@@ -733,7 +769,13 @@ impl Store {
 
         self.process_file_fingerprints(delta, &mut ctx)?;
         self.load_test_components(&mut ctx)?;
-        self.load_dependency_edges(&mut ctx)?;
+        // File→file edges first (testaruda-kqf2): the transitive closure
+        // test→file→files determines which units' test edges matter and
+        // whether a changed unit is linked to any test at all.
+        self.load_source_edges(&mut ctx)?;
+        let closure = Self::dependent_closure(&ctx);
+        self.load_dependency_edges(&mut ctx, &closure)?;
+        self.detect_unknown_coverage(&mut ctx)?;
         self.load_failed_tests(&mut ctx)?;
         self.load_no_history_tests(&mut ctx)?;
         self.load_quarantined_tests(&mut ctx)?;
@@ -861,8 +903,18 @@ impl Store {
         Ok(())
     }
 
-    /// Load dependency edges for all changed and unresolved content units.
-    fn load_dependency_edges(&self, ctx: &mut SelectionContext) -> miette::Result<()> {
+    /// Load dependency edges for all changed, unresolved, and transitively
+    /// impacted content units.
+    ///
+    /// With file→file edges in play (testaruda-kqf2) the backward closure of
+    /// the change set reaches units that are only *indirectly* linked to
+    /// tests: their test edges must be loaded too, or the engine's `affected`
+    /// rule (test_dep × impacted) would miss the second hop.
+    fn load_dependency_edges(
+        &self,
+        ctx: &mut SelectionContext,
+        closure: &std::collections::HashSet<u32>,
+    ) -> miette::Result<()> {
         let mut edge_stmt = self
             .conn
             .prepare(
@@ -873,7 +925,9 @@ impl Store {
             )
             .map_err(|e| miette::miette!("Edge query prep failed: {}", e))?;
 
-        for &cu_id in ctx.changed.iter().chain(ctx.unresolved.iter()) {
+        // The closure is a superset of changed ∪ unresolved (it is seeded
+        // from them), so iterating it alone covers every relevant unit.
+        for &cu_id in closure.iter() {
             let rows = edge_stmt
                 .query_map(rusqlite::params![cu_id, ctx.current_environment], |row| {
                     let test_id: u32 = row.get(0)?;
@@ -1250,9 +1304,17 @@ impl Store {
         {
             let mut stmt = self
                 .conn
-                .prepare("INSERT INTO keep_node_ids (node_id) VALUES (?1)")
+                .prepare("INSERT OR IGNORE INTO keep_node_ids (node_id) VALUES (?1)")
                 .map_err(|e| miette::miette!("Failed to prepare keep-set insert: {}", e))?;
             for item in keep {
+                // A discovery walk can hand us the same node_id twice (e.g.
+                // a line-scan adapter matching one test name inside two
+                // fixture string literals of the same file). keep_node_ids
+                // is single-column keyed on node_id, so a repeat insert is
+                // the identical row: OR IGNORE collapses it and the
+                // keep-set — a set — keeps exactly the same members.
+                // Failing the whole prune on it would keep stale items
+                // alive, the opposite of this function's contract.
                 stmt.execute([item.node_id.as_str()])
                     .map_err(|e| miette::miette!("Failed to insert keep-set row: {}", e))?;
             }
@@ -1395,6 +1457,21 @@ impl Store {
         path
     }
 
+    /// Normalize an adapter-emitted edge endpoint into the store's canonical
+    /// content-unit path: strip a `:line` suffix from runtime edges
+    /// (TIA-ADAPT-008) and make the path relative to the project root so it
+    /// matches the format the selection engine uses (delta.files are
+    /// relative paths from git).
+    fn normalized_cu_path(&self, target: &str) -> String {
+        let normalized = Self::normalize_edge_target(target);
+        let proj_root = self.project_root.to_string_lossy();
+        if let Some(relative) = normalized.strip_prefix(&*proj_root) {
+            relative.strip_prefix('/').unwrap_or(relative).to_string()
+        } else {
+            normalized.to_string()
+        }
+    }
+
     pub fn store_static_deps(
         &self,
         adapter: &str,
@@ -1406,21 +1483,8 @@ impl Store {
             std::collections::HashMap::new();
 
         for edge in deps {
-            // Normalize target path: strip `:line` suffix from runtime edges
-            // so file-level content units are used (TIA-ADAPT-008).
-            let normalized = Self::normalize_edge_target(&edge.to);
-            // Also make path relative to project root so it matches the format
-            // used by the selection engine (delta.files are relative paths from git).
-            let proj_root = self.project_root.to_string_lossy();
-            let cu_path = if let Some(relative) = normalized.strip_prefix(&*proj_root) {
-                relative.strip_prefix('/').unwrap_or(relative)
-            } else {
-                normalized
-            };
-            by_cu_path
-                .entry(cu_path.to_string())
-                .or_default()
-                .push(edge);
+            let cu_path = self.normalized_cu_path(&edge.to);
+            by_cu_path.entry(cu_path).or_default().push(edge);
         }
 
         for (cu_path, edges) in &by_cu_path {
@@ -1553,8 +1617,22 @@ impl Store {
 
     /// Export the dependency graph as JSON (TIA-STORE-003).
     ///
-    /// Returns content units, test items, dependency edges, and run history
-    /// in a documented interchange format suitable for import.
+    /// Returns content units, test items, test→file dependency edges,
+    /// file→file dependency edges (testaruda-kqf2), unresolved test links,
+    /// and run history in a documented, versioned interchange format
+    /// suitable for import.
+    ///
+    /// Format (testaruda-xbip, `schema_version` = `GRAPH_SCHEMA_VERSION`):
+    /// - `edges` — test→file links, always `status: "resolved"` (a stored
+    ///   row means the adapter mapped both endpoints);
+    /// - `source_edges` — file→file links with
+    ///   `status: "resolved"|"external"|"unresolved"` and a `reason`.
+    ///   `external` = third-party/stdlib, genuinely unrelated;
+    ///   `unresolved` = looks internal but no file mapped — "unknown";
+    /// - `unresolved_test_links` — test→module links with status
+    ///   `"unresolved"` ("unknown");
+    /// - absence of any entry mentioning a file means NO known dependency,
+    ///   distinguishable from "unknown" via the status fields.
     pub fn export_graph(&self) -> miette::Result<serde_json::Value> {
         let mut nodes = Vec::new();
         let mut edges = Vec::new();
@@ -1616,6 +1694,10 @@ impl Store {
         let erows = estmt
             .query_map([], |row| {
                 Ok(serde_json::json!({
+                    "edge_kind": "test_to_file",
+                    // Stored test→file rows are mapped pairs: always resolved.
+                    "status": "resolved",
+                    "reason": serde_json::Value::Null,
                     "from": row.get::<_, u32>(0)?,
                     "to": row.get::<_, u32>(1)?,
                     "environment": row.get::<_, String>(2)?,
@@ -1629,6 +1711,11 @@ impl Store {
         for row in erows.flatten() {
             edges.push(row);
         }
+
+        // File→file dependency edges + unresolved test→module links
+        // (testaruda-kqf2): the schema-v5 rows come from `source_edges`.
+        let source_edges = self.export_source_edges()?;
+        let unresolved_test_links = self.export_unresolved_test_links()?;
 
         // Run history
         let mut rstmt = self
@@ -1657,9 +1744,12 @@ impl Store {
 
         Ok(serde_json::json!({
             "format": "testaruda-graph-v1",
+            "schema_version": GRAPH_SCHEMA_VERSION,
             "content_units": nodes,
             "test_items": tests,
             "edges": edges,
+            "source_edges": source_edges,
+            "unresolved_test_links": unresolved_test_links,
             "run_history": runs,
         }))
     }
@@ -1678,9 +1768,25 @@ impl Store {
             ));
         }
 
+        // Version guard (testaruda-xbip): accept exports this core
+        // understands; refuse anything from a NEWER schema than ours so
+        // consumers never silently misread an evolved format.
+        if let Some(v) = graph["schema_version"].as_u64() {
+            if v > GRAPH_SCHEMA_VERSION as u64 {
+                return Err(miette::miette!(
+                    "Graph schema_version {} is newer than this core supports (v{}). \
+                     Please upgrade testaruda to import this export.",
+                    v,
+                    GRAPH_SCHEMA_VERSION
+                ));
+            }
+        }
+
         self.import_graph_content_units(graph)?;
         self.import_graph_test_items(graph)?;
         self.import_graph_edges(graph)?;
+        self.import_graph_source_edges(graph)?;
+        self.import_graph_unresolved_test_links(graph)?;
         self.import_graph_run_history(graph)?;
 
         Ok(())
@@ -3508,14 +3614,18 @@ mod tests {
             .unwrap_or_panic();
         assert_eq!(quarantined, 0, "migrated v1 test should have quarantined=0");
 
-        // Verify schema version is 2
+        // Opening a v1 store migrates through every step to the current
+        // version, not just to v2.
         let version: u32 = store
             .conn()
             .query_row("SELECT MAX(version) FROM _schema_version", [], |row| {
                 row.get(0)
             })
             .unwrap_or_panic();
-        assert_eq!(version, 4, "schema should be migrated to v4");
+        assert_eq!(
+            version, SCHEMA_VERSION,
+            "schema should be migrated to the current version"
+        );
     }
 
     // ── Content unit uniqueness (testaruda-p37i) ──
@@ -4672,227 +4782,6 @@ name = "env-a"
         );
     }
 
-    // ── Graph export/import tests (TIA-STORE-003) ──
-
-    #[test]
-    fn test_graph_export_roundtrip() {
-        let dir = tempfile::tempdir().unwrap_or_panic();
-        let store = Store::open(dir.path().join(".testaruda")).unwrap_or_panic();
-        store.initialize().unwrap_or_panic();
-
-        let conn = store.conn();
-
-        // Seed some data
-        conn.execute(
-            "INSERT INTO content_units (component, path, symbol, kind, fingerprint)
-             VALUES ('default', 'src/lib.rs', NULL, 'source', 'abc123')",
-            [],
-        )
-        .unwrap_or_panic();
-        conn.execute(
-            "INSERT INTO test_items (component, adapter, node_id) VALUES ('default', 'test', 'test_a')",
-            [],
-        ).unwrap_or_panic();
-        let tid: u32 = conn
-            .query_row("SELECT id FROM test_items", [], |row| row.get(0))
-            .unwrap_or_panic();
-        let cu_id: u32 = conn
-            .query_row("SELECT id FROM content_units", [], |row| row.get(0))
-            .unwrap_or_panic();
-        conn.execute(
-            "INSERT INTO dependency_edges (test_item_id, content_unit_id, environment, origin, k_value)
-             VALUES (?1, ?2, 'default', 'static', 1000000)",
-            rusqlite::params![tid, cu_id],
-        ).unwrap_or_panic();
-        conn.execute(
-            "INSERT INTO reverse_index (content_unit_id, test_item_id) VALUES (?1, ?2)",
-            rusqlite::params![cu_id, tid],
-        )
-        .unwrap_or_panic();
-        conn.execute(
-            "INSERT INTO run_history (test_item_id, run_id, outcome, duration_ms, environment)
-             VALUES (?1, 'r1', 'passed', 10, 'default')",
-            rusqlite::params![tid],
-        )
-        .unwrap_or_panic();
-
-        // Export
-        let graph = store.export_graph().unwrap_or_panic();
-
-        // Verify format
-        assert_eq!(graph["format"], "testaruda-graph-v1");
-        assert!(graph["content_units"].as_array().unwrap_or_panic().len() == 1);
-        assert!(graph["test_items"].as_array().unwrap_or_panic().len() == 1);
-        assert!(graph["edges"].as_array().unwrap_or_panic().len() == 1);
-        assert!(graph["run_history"].as_array().unwrap_or_panic().len() == 1);
-
-        // Verify content unit details
-        let cu = &graph["content_units"][0];
-        assert_eq!(cu["path"], "src/lib.rs");
-        assert_eq!(cu["kind"], "source");
-        assert_eq!(cu["fingerprint"], "abc123");
-
-        // Verify test item details
-        let ti = &graph["test_items"][0];
-        assert_eq!(ti["node_id"], "test_a");
-        assert_eq!(ti["quarantined"], false);
-
-        // Verify edge details
-        let edge = &graph["edges"][0];
-        assert_eq!(edge["origin"], "static");
-        assert_eq!(edge["k"], 1000000);
-
-        // Verify run history details
-        let run = &graph["run_history"][0];
-        assert_eq!(run["outcome"], "passed");
-        assert_eq!(run["duration_ms"], 10);
-    }
-
-    #[test]
-    fn test_graph_import_reconstructs_state() {
-        let dir = tempfile::tempdir().unwrap_or_panic();
-        let store = Store::open(dir.path().join(".testaruda")).unwrap_or_panic();
-        store.initialize().unwrap_or_panic();
-
-        // Import a graph
-        let graph = serde_json::json!({
-            "format": "testaruda-graph-v1",
-            "content_units": [
-                {"id": 1, "component": "default", "path": "src/lib.rs", "symbol": null, "kind": "source", "fingerprint": "abc123"}
-            ],
-            "test_items": [
-                {"id": 10, "component": "default", "adapter": "test", "node_id": "test_a", "quarantined": false}
-            ],
-            "edges": [
-                {"from": 10, "to": 1, "from_node_id": "test_a", "to_path": "src/lib.rs", "environment": "default", "origin": "static", "k": 1000000}
-            ],
-            "run_history": [
-                {"test_item_id": 10, "node_id": "test_a", "run_id": "r1", "outcome": "passed", "duration_ms": 10, "environment": "default"}
-            ]
-        });
-
-        store.import_graph(&graph).unwrap_or_panic();
-
-        // Verify content unit was created
-        let cu_count: u32 = store
-            .conn()
-            .query_row("SELECT COUNT(*) FROM content_units", [], |row| row.get(0))
-            .unwrap_or_panic();
-        assert_eq!(cu_count, 1, "should import 1 content unit");
-
-        // Verify test item was created
-        let ti_count: u32 = store
-            .conn()
-            .query_row("SELECT COUNT(*) FROM test_items", [], |row| row.get(0))
-            .unwrap_or_panic();
-        assert_eq!(ti_count, 1, "should import 1 test item");
-
-        // Verify edge was created
-        let edge_count: u32 = store
-            .conn()
-            .query_row("SELECT COUNT(*) FROM dependency_edges", [], |row| {
-                row.get(0)
-            })
-            .unwrap_or_panic();
-        assert_eq!(edge_count, 1, "should import 1 edge");
-
-        // Verify reverse index was created
-        let ri_count: u32 = store
-            .conn()
-            .query_row("SELECT COUNT(*) FROM reverse_index", [], |row| row.get(0))
-            .unwrap_or_panic();
-        assert_eq!(ri_count, 1, "should import 1 reverse index entry");
-
-        // Verify run history was created
-        let rh_count: u32 = store
-            .conn()
-            .query_row("SELECT COUNT(*) FROM run_history", [], |row| row.get(0))
-            .unwrap_or_panic();
-        assert_eq!(rh_count, 1, "should import 1 run history entry");
-    }
-
-    #[test]
-    fn test_graph_import_unknown_format_rejected() {
-        let dir = tempfile::tempdir().unwrap_or_panic();
-        let store = Store::open(dir.path().join(".testaruda")).unwrap_or_panic();
-        store.initialize().unwrap_or_panic();
-
-        let graph = serde_json::json!({"format": "unknown-format", "nodes": []});
-        let result = store.import_graph(&graph);
-        assert!(result.is_err(), "unknown format should be rejected");
-        assert!(
-            result
-                .unwrap_err()
-                .to_string()
-                .contains("Unknown graph format"),
-            "error should mention unknown format"
-        );
-    }
-
-    #[test]
-    fn test_graph_export_import_roundtrip() {
-        // Export from one store, import into another, verify identical state
-        let dir = tempfile::tempdir().unwrap_or_panic();
-
-        let store1 = Store::open(dir.path().join("store1")).unwrap_or_panic();
-        store1.initialize().unwrap_or_panic();
-        let conn1 = store1.conn();
-
-        conn1
-            .execute(
-                "INSERT INTO content_units (component, path, symbol, kind, fingerprint)
-             VALUES ('default', 'src/app.rs', NULL, 'source', 'def456')",
-                [],
-            )
-            .unwrap_or_panic();
-        let cu_id: u32 = conn1
-            .query_row("SELECT id FROM content_units", [], |row| row.get(0))
-            .unwrap_or_panic();
-        conn1.execute(
-            "INSERT INTO test_items (component, adapter, node_id) VALUES ('default', 'test', 'test_b')",
-            [],
-        ).unwrap_or_panic();
-        let tid: u32 = conn1
-            .query_row("SELECT id FROM test_items", [], |row| row.get(0))
-            .unwrap_or_panic();
-        conn1.execute(
-            "INSERT INTO dependency_edges (test_item_id, content_unit_id, environment, origin, k_value)
-             VALUES (?1, ?2, 'default', 'runtime', 500000)",
-            rusqlite::params![tid, cu_id],
-        ).unwrap_or_panic();
-        conn1
-            .execute(
-                "INSERT INTO reverse_index (content_unit_id, test_item_id) VALUES (?1, ?2)",
-                rusqlite::params![cu_id, tid],
-            )
-            .unwrap_or_panic();
-
-        // Export
-        let graph = store1.export_graph().unwrap_or_panic();
-
-        // Import into a second store
-        let store2 = Store::open(dir.path().join("store2")).unwrap_or_panic();
-        store2.initialize().unwrap_or_panic();
-        store2.import_graph(&graph).unwrap_or_panic();
-
-        // Verify both stores have the same data
-        let cu_count2: u32 = store2
-            .conn()
-            .query_row("SELECT COUNT(*) FROM content_units", [], |row| row.get(0))
-            .unwrap_or_panic();
-        assert_eq!(cu_count2, 1, "store2 should have 1 content unit");
-
-        let edge_count2: u32 = store2
-            .conn()
-            .query_row(
-                "SELECT COUNT(*) FROM dependency_edges WHERE origin='runtime'",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap_or_panic();
-        assert_eq!(edge_count2, 1, "store2 should have 1 runtime edge");
-    }
-
     // ── Soufflé oracle tests (TIA-ENG-010) ──
 
     #[test]
@@ -4979,6 +4868,10 @@ name = "env-a"
 }
 
 // ── exec: uncalibrated-store warning (gh-26 / testaruda-n5b4) ──
+
+#[cfg(test)]
+#[path = "store_graph_tests.rs"]
+mod graph_tests;
 
 #[cfg(test)]
 #[path = "store_exec_warning_tests.rs"]

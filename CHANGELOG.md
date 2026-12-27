@@ -1,5 +1,36 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Selection: an indirect dependency change no longer reports "safe to
+  skip". Selection now follows file→file dependency edges transitively
+  (test_a imports a.py, a.py imports b.py: breaking b.py selects test_a),
+  and when a changed file has no known link to any test — direct or
+  transitive — every test is selected with an explicit
+  "unknown coverage: … all tests selected for recall safety" hint instead
+  of an empty, exit-0 safe-to-skip result (testaruda-mniy). Unresolved
+  links keep "unknown = run" semantics: they never read as "no
+  dependency" (testaruda-kqf2). Rust adapter's full-run fallback is
+  unchanged.
+
+### Added
+
+- Adapters: static-deps responses carry `source_edges` (file→file links
+  with `resolved`/`external`/`unresolved` status and a reason) and
+  `test_unresolved` (test→module links that resolve to no file). Python,
+  Rust and TypeScript adapters emit them; the fields are optional so older
+  adapters stay compatible (testaruda-kqf2).
+- Graph export: `testaruda graph` (TIA-STORE-003) now emits
+  `source_edges` and `unresolved_test_links` alongside the test→file
+  `edges`, each entry carrying `edge_kind`, `status` and `reason`, and the
+  format is versioned via a top-level `schema_version` (currently 1).
+  Consumers can distinguish "no edge" from "unknown"; `testaruda import`
+  refuses exports from a newer schema. Documented in `docs/src/cli.md`,
+  `docs/src/adapter-protocol.md`, and `schemas/graph-export-v1.json`
+  (testaruda-xbip).
+
 ## 0.5.11 — clojure selection contract fix; open-bug wave (2026-11-30)
 
 ### Fixed
