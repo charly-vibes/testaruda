@@ -6,7 +6,7 @@
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-12-15",
-    "generated_at": "2026-12-15T18:48:08.539609811Z",
+    "generated_at": "2026-12-27T18:01:53.574753311Z",
     "sources": [
       {
         "name": "beads",
@@ -18,7 +18,7 @@
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-15T18:47:39Z",
+        "observed_at": "2026-12-24T19:57:04Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -57,33 +57,33 @@
     "needs_retriage": [],
     "recent": [
       {
-        "sha": "35c064c964f71702b0b20326e9c4081efdadf201",
-        "committed_at": "2026-12-15T18:47:39Z",
-        "subject": "chore: fleet pass - ddl 0.15.0, verified bajan/kaya/podras releases, retire versions.ddl.toml, drop unverified escape",
+        "sha": "c4dba74058c5b2902715f89c47f2abf50569c2f5",
+        "committed_at": "2026-12-24T19:57:04Z",
+        "subject": "beads: close testaruda enrollment ticket (testaruda-x1qq)",
         "outcome": null
       },
       {
-        "sha": "3e762323e9b4130f6545b33bddf407f94c7f0d06",
-        "committed_at": "2026-12-15T15:42:07Z",
-        "subject": "Merge pull request #108 from charly-vibes/feat/ddl-5f0m-env-rollout",
+        "sha": "5a290feec2a7ee94b0a73657815226884ed11370",
+        "committed_at": "2026-12-24T19:56:16Z",
+        "subject": "Merge pull request #110 from charly-vibes/feat/standard-gate-enroll",
         "outcome": null
       },
       {
-        "sha": "13fdf81b82164d030c5d8974b534b2f246451788",
-        "committed_at": "2026-12-15T15:23:43Z",
-        "subject": "chore: coordinated bump to ddl 0.14.3 (bind_npm_bin wrapper-context fix)",
+        "sha": "8394b293a4b3af3f1493766f7b4e5eee3b3a81bb",
+        "committed_at": "2026-12-24T19:50:09Z",
+        "subject": "feat(gates): enroll testaruda in ddl gates standard (testaruda-x1qq)",
         "outcome": null
       },
       {
-        "sha": "ec5f3bf37f8a6ce507a047a61316d19e1f3f6125",
-        "committed_at": "2026-12-15T14:42:50Z",
-        "subject": "Revert \"fix(ci): rebind openspec's store bin past ddl 0.14.2 bind_npm_bin launcher bug\"",
+        "sha": "8901ef6a2407d4acaf2ae857504c67000acd1964",
+        "committed_at": "2026-12-15T19:55:28Z",
+        "subject": "Merge pull request #109 from charly-vibes/feat/fleet-pass-0.15.0",
         "outcome": null
       },
       {
-        "sha": "e91c43e82eef1a76fc3c3b958823e81bedb1cd66",
-        "committed_at": "2026-12-15T14:42:32Z",
-        "subject": "fix(ci): rebind openspec's store bin past ddl 0.14.2 bind_npm_bin launcher bug",
+        "sha": "b31355d2ec97fe9be271630e1ceb35f884d7f5e7",
+        "committed_at": "2026-12-15T19:39:52Z",
+        "subject": "chore: micro-pass follow-up - add .wai symlink for released wai",
         "outcome": null
       }
     ],
@@ -100,8 +100,8 @@
         "recent": 195
       }
     },
-    "head_sha": "35c064c964f71702b0b20326e9c4081efdadf201",
-    "source_hash": "5d38a1ce4905c0b0f20ac6dc010724fbd44f82a88d6fb9ac722a134644e91f9c",
+    "head_sha": "c4dba74058c5b2902715f89c47f2abf50569c2f5",
+    "source_hash": "cd3ed06934501287f2cadfa124a8300bead24f48d988f3e8783087c298b2c5fb",
     "warnings": [
       {
         "source": "beads",
