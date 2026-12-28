@@ -107,7 +107,10 @@ pre-push:
 
 The adapter turns `20` into a pass and leaves every other non-zero exit
 failing the stage — `1` is a hard error. `testaruda` prints this hint on
-stderr whenever it exits with `20`. Runner recipes in the family apply the
+stderr whenever it exits with `20`. Exit `21` ("no tests in inventory") is
+different: it means the project has no known tests at all, so the tolerance
+must NOT be extended to it — a test-less project silently passing is never
+safe to skip. Runner recipes in the family apply the
 same tolerance to `testaruda exec`: exit `0`, `10` (run everything) and `20`
 (nothing to run) are green, `1` is not.
 

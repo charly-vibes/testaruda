@@ -25,13 +25,17 @@ use crate::build_block_registry;
 // ===== CI Exit Codes (TIA-CI-001..008) =====
 
 /// CI exit-code constants. Distinct values let a CI runner discriminate between
-/// "selection complete" (0), "run everything" (10), "nothing to run" (20), and
-/// hard errors (1).
+/// "selection complete" (0), "run everything" (10), "empty selection" (20),
+/// "no test inventory at all" (21), and hard errors (1).
 #[allow(dead_code)]
 pub mod ci_exit {
     pub const SUCCESS: i32 = 0; // TIA-CI-001
     pub const FULL_RUN: i32 = 10; // TIA-CI-002
     pub const EMPTY: i32 = 20; // TIA-CI-003
+    /// Zero-inventory is a project state, not a selection result: a test-less
+    /// project must not be mistaken for (or silenced as) an empty selection,
+    /// so safe mode maps only 20 → 0 and lets 21 propagate.
+    pub const NO_INVENTORY: i32 = 21;
     pub const ERROR: i32 = 1; // TIA-CI-004 (distinct from 10, 20)
 }
 
@@ -62,6 +66,18 @@ impl CiOutcome {
         changed_units: usize,
         edges_resolved: bool,
     ) -> Self {
+        // Precedence: zero inventory wins over everything below, including the
+        // unknown-coverage fail-safe. That fail-safe only fires when
+        // `total_tests > 0` (TIA-SAFE-001 is vacuous with no tests — nothing
+        // can be missed), so a test-less project always classifies as
+        // NO_INVENTORY here, never as EMPTY or FULL_RUN.
+        if total_tests == 0 {
+            return Self {
+                code: ci_exit::NO_INVENTORY,
+                reason: "no tests in inventory".to_string(),
+            };
+        }
+
         if selection.selected_count == 0 {
             return Self {
                 code: ci_exit::EMPTY,
@@ -969,6 +985,12 @@ pub fn select(args: SelectArgs) -> miette::Result<()> {
         eprintln!(
             "ℹ️  no tests selected — exit 20 means \"safe to skip\" (TIA-CI-003); \
              hook stages should tolerate it: `|| test $? -eq 20`"
+        );
+    }
+    if outcome.code == ci_exit::NO_INVENTORY {
+        eprintln!(
+            "ℹ️  no tests in inventory — exit 21 means the project has no known tests \
+             at all; hooks/CI must NOT tolerate it (only 20 is safe to skip)"
         );
     }
 

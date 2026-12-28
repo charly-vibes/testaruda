@@ -319,7 +319,8 @@ The positively-derived columns (selection, distance, scheduling, and explanation
 |------|---------|-----------|
 | 0 | Selection computed | run selected set |
 | 10 | Low confidence / fallback | run all tests |
-| 20 | Full selection empty (reachability ∪ always-run ∪ fallback all empty) | safe to skip stage |
+| 20 | Full selection empty (reachability ∪ always-run ∪ fallback all empty; inventory non-empty) | safe to skip stage |
+| 21 | No test inventory (zero known tests in the store); not tolerated by safe mode | fix inventory / fail stage |
 | other ≠ 0 | Hard error | run all tests |
 
 ## Appendix C — Adapter command summary

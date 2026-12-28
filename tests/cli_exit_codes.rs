@@ -77,6 +77,80 @@ version = "0.1.0"
     project
 }
 
+/// A project with a non-empty test inventory AND complete adapter evidence:
+/// a fake adapter resolves every file, discovers one test item, and the
+/// item has run history (so it is not always-run as never-executed). With a
+/// clean tree the next select has nothing changed and nothing selected —
+/// the genuine "inventory > 0 but selection empty" state that exits 20.
+/// (The bare `setup_project` store has zero known tests, which classifies
+/// as exit 21 — no tests in inventory.)
+fn setup_resolved_project() -> tempfile::TempDir {
+    let project = setup_project();
+
+    // Fake adapter: resolves every input, discovers one test item.
+    std::fs::write(
+        project.path().join("adapter.py"),
+        r#"import json, sys
+for line in sys.stdin:
+    cmd = json.loads(line)['command']
+    if cmd == 'handshake':
+        result = dict(name='good', version='1', protocol=1, languages=['fake'], granularity='file', capabilities={})
+    elif cmd == 'static-deps':
+        print(json.dumps(dict(candidates=['src/lib.rs'], edges=[['src/lib.rs','t1']], unresolved=[])), flush=True)
+        continue
+    elif cmd == 'fingerprint':
+        print(json.dumps(dict(fingerprints=[dict(path='src/lib.rs', fingerprint='abc')])), flush=True)
+        continue
+    elif cmd == 'run-args':
+        result = dict(runner_args=[], collection_path='unused')
+    elif cmd == 'discover':
+        result = [dict(node_id='t1', suite_kind='test', file='tests/t.rs')]
+    print(json.dumps(dict(ok=True, result=result)), flush=True)
+"#,
+    )
+    .unwrap_or_panic();
+    std::fs::write(
+        project.path().join("testaruda.toml"),
+        "confidence_threshold = 0.0\n[adapters.extensions]\n\".rs\" = \"python3 adapter.py\"\n",
+    )
+    .unwrap_or_panic();
+    // Ignored + committed so the tooling files never become changed units
+    // ("unknown file kind" would trip the component fallback and over-select).
+    std::fs::write(
+        project.path().join(".gitignore"),
+        ".testaruda/\n.genesis/\nadapter.py\ntestaruda.toml\n",
+    )
+    .unwrap_or_panic();
+    std::process::Command::new("git")
+        .args(["add", "."])
+        .current_dir(project.path())
+        .output()
+        .require("git add failed");
+    std::process::Command::new("git")
+        .args(["commit", "-qm", "tooling"])
+        .current_dir(project.path())
+        .output()
+        .require("git commit failed");
+
+    // Baseline select populates the inventory via discovery.
+    std::process::Command::new(env!("CARGO_BIN_EXE_testaruda"))
+        .args(["select", "--json"])
+        .current_dir(project.path())
+        .output()
+        .require("baseline select failed");
+
+    // Give the discovered test run history so it is not always-run as a
+    // never-executed test — otherwise the selection is never empty.
+    let conn =
+        rusqlite::Connection::open(project.path().join(".testaruda/store.db")).unwrap_or_panic();
+    conn.execute_batch(
+        "INSERT INTO run_history(test_item_id,run_id,outcome,environment)
+         SELECT id, 'baseline', 'passed', 'default' FROM test_items;",
+    )
+    .unwrap_or_panic();
+    project
+}
+
 fn readiness_execution_case(failure: &str, expected: i32, diagnostic: &str) -> serde_json::Value {
     let project = setup_project();
     let adapter = project.path().join("adapter.py");
@@ -444,7 +518,10 @@ for line in sys.stdin:
 
 /// `testaruda select` must exit with the outcome-derived code (not 0) when
 /// no tests are selected (exit code 20) in every output mode, and still
-/// print its machine-readable payload despite the non-zero exit.
+/// print its machine-readable payload despite the non-zero exit. The store
+/// is seeded with a non-empty inventory: exit 20 strictly means "inventory
+/// exists but the selection is empty"; a zero-inventory store exits 21
+/// (see zero_inventory_exits_no_inventory_code).
 #[test]
 fn select_modes_exit_with_no_tests_code() {
     // (flag, required stdout marker — None means "any non-empty payload")
@@ -454,9 +531,9 @@ fn select_modes_exit_with_no_tests_code() {
         ("--pre-edit", Some("testaruda-pre-edit-v1")),
     ];
     for (flag, needle) in cases {
-        let project = setup_project();
+        let project = setup_resolved_project();
         let output = std::process::Command::new(env!("CARGO_BIN_EXE_testaruda"))
-            .args(["select", flag, "--files", "nonexistent.py"])
+            .args(["select", flag])
             .current_dir(project.path())
             .output()
             .require("testaruda select failed");
@@ -486,9 +563,9 @@ fn select_modes_exit_with_no_tests_code() {
 /// adapter so the author sees the remedy at the failure point.
 #[test]
 fn empty_selection_hint_names_the_hook_adapter() {
-    let project = setup_project();
+    let project = setup_resolved_project();
     let output = std::process::Command::new(env!("CARGO_BIN_EXE_testaruda"))
-        .args(["select", "--json", "--files", "nonexistent.py"])
+        .args(["select", "--json"])
         .current_dir(project.path())
         .output()
         .require("testaruda select failed");
@@ -513,6 +590,74 @@ fn empty_selection_hint_names_the_hook_adapter() {
 /// — so the process must exit 0 in every output mode while the payload
 /// still names the safe-to-skip outcome. Plain mode keeps exit 20
 /// (TIA-CI-003); see select_modes_exit_with_no_tests_code.
+/// Safe mode maps ONLY exit 20 → 0 (empty selection with a non-empty
+/// inventory). A zero-inventory project must still exit 21 under --safe:
+/// a test-less project silently passing is never a passing scan.
+#[test]
+fn safe_mode_empty_inventory_still_exits_21() {
+    for flag in ["--json", "--agent", "--pre-edit", ""] {
+        let project = setup_project();
+        let mut command = std::process::Command::new(env!("CARGO_BIN_EXE_testaruda"));
+        command.args(["select", "--safe"]);
+        if !flag.is_empty() {
+            command.arg(flag);
+        }
+        let output = command
+            .current_dir(project.path())
+            .output()
+            .require("testaruda select failed");
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        assert_eq!(
+            output.status.code(),
+            Some(21),
+            "--safe {flag} zero inventory must propagate exit 21.\nstdout: {stdout}\nstderr: {stderr}"
+        );
+        if flag == "--json" {
+            assert!(
+                stdout.contains("\"exit_code\": 21") && stdout.contains("no tests in inventory"),
+                "--safe --json zero inventory should name code and reason.\nstdout: {stdout}"
+            );
+        }
+        assert!(
+            !stderr.contains("test $? -eq 20"),
+            "--safe zero inventory must not emit the exit-20 tolerance hint.\nstderr: {stderr}"
+        );
+    }
+}
+
+/// Zero inventory (no known tests at all) exits 21 with its distinct
+/// reason — not 20, which strictly means an empty selection over a
+/// non-empty inventory (TIA-CI-003 vs no-inventory classification).
+#[test]
+fn zero_inventory_exits_no_inventory_code() {
+    let project = setup_project();
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_testaruda"))
+        .args(["select", "--json"])
+        .current_dir(project.path())
+        .output()
+        .require("testaruda select failed");
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert_eq!(
+        output.status.code(),
+        Some(21),
+        "zero inventory must exit 21.\nstdout: {stdout}\nstderr: {stderr}"
+    );
+    assert!(
+        stdout.contains("\"exit_code\": 21"),
+        "json payload must carry exit_code 21.\nstdout: {stdout}"
+    );
+    assert!(
+        stdout.contains("no tests in inventory"),
+        "json payload must carry the no-inventory reason.\nstdout: {stdout}"
+    );
+    assert!(
+        stderr.contains("no tests in inventory"),
+        "stderr should name the no-inventory condition.\nstderr: {stderr}"
+    );
+}
+
 #[test]
 fn safe_mode_empty_selection_exits_zero() {
     // (flag, required stdout marker — None means "any non-empty payload";
@@ -524,9 +669,9 @@ fn safe_mode_empty_selection_exits_zero() {
         ("", Some("safe to skip")), // human: the reason is printed to stdout
     ];
     for (flag, needle) in cases {
-        let project = setup_project();
+        let project = setup_resolved_project();
         let mut command = std::process::Command::new(env!("CARGO_BIN_EXE_testaruda"));
-        command.args(["select", "--safe", "--files", "nonexistent.py"]);
+        command.args(["select", "--safe"]);
         if !flag.is_empty() {
             command.arg(flag);
         }
@@ -607,7 +752,7 @@ fn revision_range_detects_in_range_change() {
             .output()
             .require("testaruda select failed");
         assert!(
-            out.status.success() || out.status.code() == Some(20),
+            out.status.success() || out.status.code() == Some(20) || out.status.code() == Some(21),
             "baseline select should not crash: {}",
             String::from_utf8_lossy(&out.stderr)
         );
@@ -1276,7 +1421,7 @@ fn readiness_config_absent_file_uses_defaults() {
         "absent config must still yield a selection plan: {stderr}"
     );
     assert!(
-        code == 0 || code == 10 || code == 20,
+        code == 0 || code == 10 || code == 20 || code == 21,
         "absent config must select normally, not error (got {code}: {stderr})"
     );
     assert!(
@@ -1299,7 +1444,7 @@ fn readiness_config_valid_must_run_rules_accepted() {
     .unwrap_or_panic();
     let (code, plan, stderr) = run_select(&project, &["--files", "source.xyz"]);
     assert!(
-        code == 0 || code == 10 || code == 20,
+        code == 0 || code == 10 || code == 20 || code == 21,
         "valid must-run config must be accepted (got {code}: {stderr})"
     );
     assert!(
