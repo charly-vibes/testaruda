@@ -553,6 +553,18 @@ pub fn init() -> miette::Result<()> {
     store.initialize()?;
     let project_root = Store::find_project_root()?;
 
+    // Fail closed on an unparseable genesis manifest (testaruda#111): the
+    // discovery register regenerates the file from an empty manifest when
+    // the existing one cannot be read, silently dropping every tool entry
+    // it could not parse. Refuse instead of clobbering.
+    if let Err(err) = genesis::discovery::read_manifest_checked(&project_root) {
+        return Err(miette::miette!(
+            "Refusing to init: existing .genesis/tools.toml is malformed, \
+             and registering would overwrite it.\n{err}\n\
+             Fix or remove the file, then rerun `testaruda init`."
+        ));
+    }
+
     // Use Scaffold builder for directory creation
     use genesis::scaffold::Scaffold;
     let scaffold = Scaffold::new(&project_root).dir(".testaruda");
