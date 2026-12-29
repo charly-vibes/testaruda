@@ -98,8 +98,16 @@ ascent! {
 
     lattice impact_conf(u32, u32);
     lattice test_conf(u32, u32);
-    impact_conf(c, q) <-- changed(c), invocation_quality(q);
-    impact_conf(c, q) <-- unresolved(c), invocation_quality(q);
+    // The floor judges EDGE evidence, not statistical quality (testaruda-1m6y):
+    // seeding the lattice with invocation_quality multiplied a young store's
+    // sparse-history penalty (0.42 < 0.5 threshold) into a component fallback
+    // that swept precisely-evidenced selections into a full run. Quality stays
+    // a REPORT-time multiplier — applied in collect_selection_results — so
+    // TIA-CONF-002's effective-confidence contract survives in the output
+    // while the fallback decision rests on 0bwk evidence deficits and the
+    // mniy unknown-coverage fail-safe.
+    impact_conf(c, ONE) <-- changed(c);
+    impact_conf(c, ONE) <-- unresolved(c);
     impact_conf(a, ((*w as u64 * *d as u64) / ONE as u64) as u32) <-- cu_dep(a, b, _, w), impact_conf(b, d);
     test_conf(t, ((*w as u64 * *d as u64) / ONE as u64) as u32) <-- test_dep(t, c, _, w), impact_conf(c, d);
     test_conf(t, ONE) <-- always_run(t);
@@ -258,15 +266,29 @@ fn rerun_with_fallback(
 
 /// Collect selection results from the Ascent program's `affected` relation.
 fn collect_selection_results(prog: &AscentProgram) -> Vec<SelectedTest> {
+    // TIA-CONF-002 report-time multiplier (testaruda-1m6y): the invocation
+    // quality factor scales the REPORTED confidence; the selection decision
+    // (floor vs threshold) runs on base edge confidence.
+    let quality = prog
+        .invocation_quality
+        .iter()
+        .find(|&(q,)| *q > 0)
+        .map(|&(q,)| q as f64 / ONE as f64)
+        .unwrap_or(1.0);
     let mut affected: Vec<SelectedTest> = Vec::new();
 
     for &(t,) in &prog.affected {
+        // Always-run selections are safety nets, not evidence-derived: they
+        // report 1.0 regardless of quality (test_always_run_confidence_immune_
+        // to_quality). Only edge-path confidence carries the multiplier.
+        let is_always_run = prog.always_run.iter().any(|&(at,)| at == t);
         let conf = prog
             .test_conf
             .iter()
             .find(|&&(tid, _)| tid == t)
-            .map(|&(_, c)| c as f64 / ONE as f64)
-            .unwrap_or(0.0);
+            .map(|&(_, c)| (c as f64 / ONE as f64) * quality)
+            .filter(|_| !is_always_run)
+            .unwrap_or(if is_always_run { 1.0 } else { 0.0 });
 
         let dist = prog
             .test_dist
@@ -411,6 +433,61 @@ mod tests {
         let prog = AscentProgram::default();
         assert!(prog.changed.is_empty());
         assert!(prog.affected.is_empty());
+    }
+
+    /// The confidence floor judges EDGE evidence, not statistical quality
+    /// (testaruda-1m6y): a young store's sparse-history invocation-quality
+    /// penalty must not drag a direct, maximum-k binding below the floor and
+    /// sweep the whole component into a fallback full run. The quality factor
+    /// stays a report-time multiplier — the affected SET stays precise.
+    #[test]
+    fn test_low_invocation_quality_does_not_trigger_component_fallback() {
+        // Store shape mirroring the espectacular L2 fixture: two tests bound
+        // one-to-one to their files via the import, plus a lib→module source
+        // edge; history thin (2 runs / 2 tests), several fingerprint-unknown
+        // units — the exact shape whose quality factor measured ~0.42 < 0.5.
+        let ctx = crate::store::SelectionContext {
+            changed: vec![1],
+            unresolved: vec![],
+            cu_deps: vec![(5, 1, Origin::Static, 1_000_000)],
+            test_deps: vec![
+                (1, 1, Origin::Static, 1_000_000),
+                (2, 2, Origin::Static, 1_000_000),
+            ],
+            always_run: vec![],
+            comp_fallback: vec![],
+            test_comp: vec![(1, 0), (2, 0)],
+            quarantined: vec![],
+            unknown_coverage: vec![],
+            current_environment: "default".to_string(),
+            invocation_quality: 420_000, // 0.42 < the 0.5 threshold
+            confidence_threshold: 500_000,
+        };
+
+        let mut prog = build_ascent_program(&ctx, &[]);
+        prog.run();
+
+        let affected: std::collections::HashSet<u32> =
+            prog.affected.iter().map(|&(t,)| t).collect();
+        assert!(
+            affected.contains(&1),
+            "the directly-bound test must be selected"
+        );
+        assert!(
+            !affected.contains(&2),
+            "the sibling test must stay pruned: invocation quality is a \
+             report-time factor, not a fallback trigger (testaruda-1m6y)"
+        );
+
+        // Report-time contract (TIA-CONF-002): the reported confidence still
+        // carries the quality multiplier.
+        let selected = collect_selection_results(&prog);
+        let t1 = selected.iter().find(|s| s.id == 1).unwrap();
+        assert!(
+            (t1.confidence - 0.42).abs() < 0.01,
+            "reported confidence must be quality-multiplied, got {}",
+            t1.confidence
+        );
     }
 
     /// Cyclic dependency graphs must converge to finite, correct distances

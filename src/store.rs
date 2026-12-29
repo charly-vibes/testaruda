@@ -1465,11 +1465,15 @@ impl Store {
     fn normalized_cu_path(&self, target: &str) -> String {
         let normalized = Self::normalize_edge_target(target);
         let proj_root = self.project_root.to_string_lossy();
-        if let Some(relative) = normalized.strip_prefix(&*proj_root) {
-            relative.strip_prefix('/').unwrap_or(relative).to_string()
+        let relative = if let Some(rel) = normalized.strip_prefix(&*proj_root) {
+            rel.strip_prefix('/').unwrap_or(rel).to_string()
         } else {
             normalized.to_string()
-        }
+        };
+        // Dot-prefixed spellings ("./src/x.rs") must not split into a second
+        // content unit beside "src/x.rs" (testaruda-1m6y): canonicalize at
+        // the store boundary so every adapter emission lands in one unit.
+        relative.strip_prefix("./").unwrap_or(&relative).to_string()
     }
 
     pub fn store_static_deps(

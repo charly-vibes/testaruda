@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.5.13] — 2026-12-29
+
+### Fixed
+
+- **Selection: the confidence floor judges edge evidence, not statistical
+  quality** (testaruda-1m6y). The 0.5.12 invocation-quality factor
+  (TIA-CONF-002) seeded the selection lattice, so a young store's
+  sparse-history penalty (e.g. 0.42 with two runs and two fingerprint-unknown
+  units) dragged a direct, maximum-k binding below the 0.5 threshold and
+  triggered the conservative component fallback — sweeping the entire
+  component into a full run and defeating pruning. The quality factor is now
+  a report-time multiplier: reported effective confidence still reflects
+  dependency evidence quality, while the fallback decision rests on the
+  testaruda-0bwk evidence deficits and the testaruda-mniy unknown-coverage
+  fail-safe. Always-run selections keep reporting 1.0.
+
+### Fixed (adapter)
+
+- **rust-adapter: one canonical target per resolved module** — src roots may
+  hold both `src` and `./src` spellings of the same directory, and a single
+  `mod` declaration resolved to two edges whose store insertions split
+  content units into clean and dot-prefixed duplicates. Targets are
+  canonicalized and deduplicated; the store additionally normalizes
+  dot-prefixed paths at the content-unit boundary.
+
 ## Unreleased
 
 ### Fixed

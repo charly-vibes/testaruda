@@ -650,6 +650,7 @@ fn resolve_crate_module_to_file(parts: &[&str], src_roots: &[String]) -> Vec<Str
     }
 
     let mut candidates = Vec::new();
+    let mut seen = std::collections::HashSet::new();
 
     for root in src_roots {
         // The last part might be a named item, not a module. Try progressively
@@ -658,14 +659,25 @@ fn resolve_crate_module_to_file(parts: &[&str], src_roots: &[String]) -> Vec<Str
             let segments: Vec<&str> = parts[..len].to_vec();
             let rel = segments.join("/");
 
+            // Canonical form (testaruda-1m6y): roots may hold both "src" and
+            // "./src" spellings of the same directory; emitting both resolves
+            // one mod declaration to two edges and splits the store's content
+            // units into clean and dot-prefixed duplicates. One canonical
+            // target per real file, first spelling wins.
             let as_file = format!("{root}/{rel}.rs");
             if std::path::Path::new(&as_file).is_file() {
-                candidates.push(as_file);
+                let canonical = as_file.strip_prefix("./").unwrap_or(&as_file);
+                if seen.insert(canonical.to_string()) {
+                    candidates.push(canonical.to_string());
+                }
             }
 
             let as_mod = format!("{root}/{rel}/mod.rs");
             if std::path::Path::new(&as_mod).is_file() {
-                candidates.push(as_mod);
+                let canonical = as_mod.strip_prefix("./").unwrap_or(&as_mod);
+                if seen.insert(canonical.to_string()) {
+                    candidates.push(canonical.to_string());
+                }
             }
         }
     }
